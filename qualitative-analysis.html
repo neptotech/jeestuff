@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualitative Salt Analysis — Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06091a;
+  --surface: #0b0f22;
+  --card: #10172e;
+  --card2: #141e38;
+  --border: #1c2d50;
+  --border-hi: #2a4070;
+  --text: #c8d4e8;
+  --text-dim: #5f7499;
+  --text-bright: #eef2ff;
+  --accent: #5b8df0;
+  --accent-glow: rgba(91,141,240,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Crimson Pro',Georgia,serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:17px;line-height:1.75;}
+sub,sup{font-size:0.72em;}
+
+/* ─── SIDEBAR ─── */
+#sidebar{position:fixed;top:0;left:0;width:230px;height:100vh;background:var(--surface);border-right:1px solid var(--border);padding:24px 0;overflow-y:auto;z-index:100;display:flex;flex-direction:column;}
+.sb-logo{padding:0 20px 22px;border-bottom:1px solid var(--border);margin-bottom:18px;}
+.sb-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;margin-bottom:5px;}
+.sb-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--text-bright);line-height:1.35;}
+.nav-section{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);padding:14px 20px 5px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 20px;color:var(--text-dim);text-decoration:none;font-family:'Syne',sans-serif;font-size:12px;font-weight:500;transition:all .2s;border-left:2px solid transparent;cursor:pointer;}
+.nav-item:hover,.nav-item.active{color:var(--accent);background:var(--accent-glow);border-left-color:var(--accent);}
+.nav-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* ─── MAIN ─── */
+#main{margin-left:230px;flex:1;padding:48px 56px;max-width:calc(100% - 230px);}
+
+/* ─── HERO ─── */
+.hero{margin-bottom:60px;padding-bottom:40px;border-bottom:1px solid var(--border);}
+.hero-eye{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;}
+.hero-title{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:var(--text-bright);line-height:1.15;margin-bottom:14px;}
+.hero-title span{color:var(--accent);}
+.hero-desc{font-size:18px;color:var(--text-dim);max-width:560px;margin-bottom:28px;}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;gap:2px;}
+.stat-n{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--accent);}
+.stat-l{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.5px;}
+
+/* ─── SECTION ─── */
+.section{margin-bottom:80px;scroll-margin-top:40px;}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.phase-badge{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:600;padding:3px 11px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;}
+.p1{background:rgba(234,179,8,.13);color:#eab308;border:1px solid rgba(234,179,8,.3);}
+.p2{background:rgba(239,68,68,.13);color:#f87171;border:1px solid rgba(239,68,68,.3);}
+.p3{background:rgba(91,141,240,.13);color:#93c5fd;border:1px solid rgba(91,141,240,.3);}
+.pref{background:rgba(168,85,247,.13);color:#c084fc;border:1px solid rgba(168,85,247,.3);}
+.sec-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text-bright);}
+
+/* ─── CARD ─── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:18px;}
+.card-title{font-family:'Syne',sans-serif;font-size:13.5px;font-weight:700;color:var(--text-bright);margin-bottom:12px;letter-spacing:.3px;}
+
+/* ─── OBSERVATION COLOR PILLS ─── */
+.obs{display:inline-block;padding:1px 9px;border-radius:4px;font-weight:600;font-size:.91em;}
+.o-blue  {background:rgba(59,130,246,.18);color:#93c5fd;border:1px solid rgba(59,130,246,.35);}
+.o-green {background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.3);}
+.o-yellow{background:rgba(234,179,8,.16);color:#fde047;border:1px solid rgba(234,179,8,.35);}
+.o-red   {background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);}
+.o-orange{background:rgba(249,115,22,.15);color:#fdba74;border:1px solid rgba(249,115,22,.3);}
+.o-purple{background:rgba(168,85,247,.16);color:#d8b4fe;border:1px solid rgba(168,85,247,.35);}
+.o-brown {background:rgba(180,83,9,.22);color:#fbbf24;border:1px solid rgba(180,83,9,.4);}
+.o-white {background:rgba(209,213,219,.1);color:#f3f4f6;border:1px solid rgba(209,213,219,.3);}
+.o-black {background:rgba(30,30,50,.8);color:#9ca3af;border:1px solid rgba(75,85,99,.5);}
+.o-pink  {background:rgba(236,72,153,.15);color:#f9a8d4;border:1px solid rgba(236,72,153,.3);}
+.o-teal  {background:rgba(45,212,191,.14);color:#5eead4;border:1px solid rgba(45,212,191,.3);}
+.o-canary{background:rgba(250,204,21,.2);color:#fef08a;border:1px solid rgba(250,204,21,.4);}
+.o-violet{background:rgba(139,92,246,.18);color:#c4b5fd;border:1px solid rgba(139,92,246,.35);}
+.o-crimson{background:rgba(220,38,38,.18);color:#fca5a5;border:1px solid rgba(220,38,38,.4);}
+.o-flesh {background:rgba(224,149,117,.18);color:#fdba74;border:1px solid rgba(224,149,117,.3);}
+
+/* ─── FORMULA MONOSPACE ─── */
+.chem{font-family:'JetBrains Mono',monospace;font-size:.85em;color:#94a3b8;background:rgba(148,163,184,.08);padding:1px 6px;border-radius:3px;}
+
+/* ─── TABLES ─── */
+.st{width:100%;border-collapse:collapse;font-size:15px;}
+.st th{font-family:'Syne',sans-serif;font-size:10.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);}
+.st td{padding:11px 14px;border-bottom:1px solid rgba(28,45,84,.45);vertical-align:top;line-height:1.65;}
+.st tr:last-child td{border-bottom:none;}
+.st tr:hover td{background:rgba(91,141,240,.03);}
+
+/* ─── FLOWCHART SVG ─── */
+.fc-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;overflow-x:auto;margin-bottom:20px;}
+.fc-wrap svg{display:block;margin:0 auto;}
+
+/* ─── REACTION EQUATIONS ─── */
+.rxn{background:rgba(6,9,26,.7);border:1px solid var(--border-hi);border-left:3px solid var(--accent);border-radius:7px;padding:11px 16px;margin:8px 0;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#a0b4d0;line-height:1.85;}
+.rxn-label{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.note{background:rgba(91,141,240,.07);border:1px solid rgba(91,141,240,.2);border-radius:7px;padding:11px 15px;font-size:14px;color:#93c5fd;margin:10px 0;display:flex;gap:9px;align-items:flex-start;}
+
+/* ─── GRIDS ─── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* ─── ANION ITEM ─── */
+.anion-block{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:16px;overflow:hidden;}
+.anion-head{padding:13px 20px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border);}
+.anion-formula{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:600;color:var(--text-bright);}
+.anion-name{font-size:14px;color:var(--text-dim);}
+.anion-body{padding:16px 20px;}
+.sig-list{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.sig-list li{display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.65;}
+.sig-dot{width:5px;height:5px;border-radius:50%;margin-top:8px;flex-shrink:0;}
+
+/* ─── CATION LADDER ─── */
+.cation-group{display:grid;grid-template-columns:155px 1fr;gap:0;margin-bottom:5px;}
+.grp-reagent{background:var(--card2);border:1px solid var(--border);border-right:none;border-radius:9px 0 0 9px;padding:14px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);display:flex;flex-direction:column;justify-content:center;gap:3px;}
+.grp-r-label{font-size:8.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+.grp-content{background:var(--card);border:1px solid var(--border);border-radius:0 9px 9px 0;padding:14px 18px;}
+.grp-num{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.ion-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.itag{font-family:'JetBrains Mono',monospace;font-size:13px;padding:2px 10px;border-radius:20px;font-weight:500;}
+.grp-note{font-size:14px;color:var(--text-dim);line-height:1.6;}
+
+/* ─── COLOR SWATCH REF ─── */
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+.swatch{border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.sw-color{height:55px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;}
+.sw-info{background:var(--card);padding:9px 11px;}
+.sw-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text-bright);margin-bottom:2px;}
+.sw-ions{font-size:11px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;}
+
+/* ─── FLAME ROW ─── */
+.flame-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;}
+.fl-item{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;}
+.fl-color{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}
+.fl-ion{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:3px;}
+
+/* ─── VENN ─── */
+.venn-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;overflow-x:auto;}
+
+@media(max-width:780px){#sidebar{display:none;}#main{margin-left:0;padding:24px 20px;max-width:100%;}
+.g2,.g3{grid-template-columns:1fr;}.cation-group{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ════ SIDEBAR ════ -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-label">Chemistry</div>
+    <div class="sb-title">Qualitative Salt<br>Analysis</div>
+  </div>
+  <div class="nav-section">Overview</div>
+  <a class="nav-item active" href="#overview"><span class="nav-dot" style="background:#5b8df0;"></span>Introduction</a>
+  <a class="nav-item" href="#flowchart"><span class="nav-dot" style="background:#5b8df0;"></span>Master Flowchart</a>
+  <div class="nav-section">Phase 1</div>
+  <a class="nav-item" href="#dry-tests"><span class="nav-dot" style="background:#eab308;"></span>Dry Tests</a>
+  <a class="nav-item" href="#specialized"><span class="nav-dot" style="background:#eab308;"></span>Specialized Tests</a>
+  <div class="nav-section">Phase 2 — Anions</div>
+  <a class="nav-item" href="#dil-acid"><span class="nav-dot" style="background:#f87171;"></span>Dilute H₂SO₄ Group</a>
+  <a class="nav-item" href="#conc-acid"><span class="nav-dot" style="background:#f87171;"></span>Conc. H₂SO₄ Group</a>
+  <a class="nav-item" href="#special-anion"><span class="nav-dot" style="background:#f87171;"></span>Special Group</a>
+  <div class="nav-section">Phase 3 — Cations</div>
+  <a class="nav-item" href="#cation-ladder"><span class="nav-dot" style="background:#93c5fd;"></span>Group Ladder</a>
+  <a class="nav-item" href="#grp-0-I"><span class="nav-dot" style="background:#93c5fd;"></span>Groups 0 &amp; I</a>
+  <a class="nav-item" href="#grp-II"><span class="nav-dot" style="background:#93c5fd;"></span>Groups IIA &amp; IIB</a>
+  <a class="nav-item" href="#grp-III"><span class="nav-dot" style="background:#93c5fd;"></span>Groups III &amp; IV</a>
+  <a class="nav-item" href="#grp-V-VI"><span class="nav-dot" style="background:#93c5fd;"></span>Groups V &amp; VI</a>
+  <div class="nav-section">Reference</div>
+  <a class="nav-item" href="#color-ref"><span class="nav-dot" style="background:#c084fc;"></span>Color Reference</a>
+  <a class="nav-item" href="#venn"><span class="nav-dot" style="background:#c084fc;"></span>Venn Diagrams</a>
+</nav>
+
+<!-- ════ MAIN ════ -->
+<main id="main">
+
+  <!-- ── HERO ── -->
+  <div class="hero" id="overview">
+    <div class="hero-eye">Inorganic Chemistry · Systematic Analysis</div>
+    <h1 class="hero-title">Qualitative<br>Salt <span>Analysis</span></h1>
+    <p class="hero-desc">A systematic study guide for identifying cations and anions in inorganic salts through precipitation, colour reactions, and selective reagents.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">3</div><div class="stat-l">Phases</div></div>
+      <div class="stat"><div class="stat-n">11</div><div class="stat-l">Anion Tests</div></div>
+      <div class="stat"><div class="stat-n">7</div><div class="stat-l">Cation Groups</div></div>
+      <div class="stat"><div class="stat-n">20+</div><div class="stat-l">Ions Covered</div></div>
+    </div>
+  </div>
+
+  <!-- ── CORE PRINCIPLES ── -->
+  <div class="g2" style="margin-bottom:60px;">
+    <div class="card">
+      <div class="card-title">⚖ Solubility Product — K<sub>sp</sub></div>
+      <p style="font-size:15px;">Precipitation occurs when the <strong>ionic product</strong> of a salt exceeds its K<sub>sp</sub>. The greater the ionic product relative to K<sub>sp</sub>, the more complete the precipitation.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🧪 Common Ion Effect</div>
+      <p style="font-size:15px;">Adding a common ion suppresses solubility via Le Chatelier's principle. Used to <strong>control ionic product</strong> and selectively precipitate specific cation groups while leaving others in solution.</p>
+    </div>
+  </div>
+
+  <!-- ── MASTER FLOWCHART ── -->
+  <section class="section" id="flowchart">
+    <div class="sec-head">
+      <span class="phase-badge pref">Flowchart</span>
+      <h2 class="sec-title">Master Analysis Flowchart</h2>
+    </div>
+    <div class="fc-wrap">
+      <svg viewBox="0 0 860 320" width="820" height="320" xmlns="http://www.w3.org/2000/svg" font-family="'Syne', sans-serif">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#2a4070"/>
+          </marker>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#5b8df0"/>
+          </marker>
+        </defs>
+        <!-- BG ticks -->
+        <!-- START -->
+        <rect x="10" y="120" width="110" height="56" rx="10" fill="#141e38" stroke="#2a4070" stroke-width="1.2"/>
+        <text x="65" y="145" text-anchor="middle" fill="#c8d4e8" font-size="11" font-weight="600">Unknown</text>
+        <text x="65" y="163" text-anchor="middle" fill="#c8d4e8" font-size="11" font-weight="600">Salt</text>
+        <!-- arrow 1 -->
+        <line x1="120" y1="148" x2="155" y2="148" stroke="#2a4070" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- PHASE 1 BOX -->
+        <rect x="158" y="90" width="140" height="116" rx="10" fill="#1a1e10" stroke="#eab308" stroke-width="1.2" stroke-opacity="0.5"/>
+        <text x="228" y="114" text-anchor="middle" fill="#eab308" font-size="9" font-weight="700" letter-spacing="1">PHASE 1</text>
+        <text x="228" y="132" text-anchor="middle" fill="#eef2ff" font-size="12" font-weight="700">Dry Tests</text>
+        <text x="228" y="152" text-anchor="middle" fill="#5f7499" font-size="10">Colour · Smell</text>
+        <text x="228" y="168" text-anchor="middle" fill="#5f7499" font-size="10">Borax · Charcoal</text>
+        <text x="228" y="184" text-anchor="middle" fill="#5f7499" font-size="10">Cobalt Nitrate</text>
+        <!-- arrow 2 -->
+        <line x1="298" y1="148" x2="335" y2="148" stroke="#2a4070" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- PHASE 2 BOX -->
+        <rect x="338" y="90" width="150" height="116" rx="10" fill="#1e100f" stroke="#f87171" stroke-width="1.2" stroke-opacity="0.5"/>
+        <text x="413" y="114" text-anchor="middle" fill="#f87171" font-size="9" font-weight="700" letter-spacing="1">PHASE 2</text>
+        <text x="413" y="132" text-anchor="middle" fill="#eef2ff" font-size="12" font-weight="700">Anion ID</text>
+        <text x="413" y="152" text-anchor="middle" fill="#5f7499" font-size="10">Dilute H₂SO₄</text>
+        <text x="413" y="168" text-anchor="middle" fill="#5f7499" font-size="10">Conc. H₂SO₄</text>
+        <text x="413" y="184" text-anchor="middle" fill="#5f7499" font-size="10">Special Group</text>
+        <!-- arrow 3 -->
+        <line x1="488" y1="148" x2="524" y2="148" stroke="#2a4070" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- PHASE 3 BOX -->
+        <rect x="527" y="90" width="150" height="116" rx="10" fill="#0f1220" stroke="#93c5fd" stroke-width="1.2" stroke-opacity="0.5"/>
+        <text x="602" y="114" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="700" letter-spacing="1">PHASE 3</text>
+        <text x="602" y="132" text-anchor="middle" fill="#eef2ff" font-size="12" font-weight="700">Cation ID</text>
+        <text x="602" y="152" text-anchor="middle" fill="#5f7499" font-size="10">Groups 0 → VI</text>
+        <text x="602" y="168" text-anchor="middle" fill="#5f7499" font-size="10">Selective Ppt.</text>
+        <text x="602" y="184" text-anchor="middle" fill="#5f7499" font-size="10">Confirmatory Tests</text>
+        <!-- arrow 4 -->
+        <line x1="677" y1="148" x2="712" y2="148" stroke="#2a4070" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- COMPLETE -->
+        <rect x="715" y="120" width="130" height="56" rx="10" fill="#0f1a10" stroke="#22c55e" stroke-width="1.2" stroke-opacity="0.6"/>
+        <text x="780" y="142" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">✓ Salt</text>
+        <text x="780" y="160" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="600">Identified</text>
+
+        <!-- Sub-arrows for Phase 1 annotations -->
+        <line x1="228" y1="206" x2="228" y2="240" stroke="#eab308" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="4,3"/>
+        <text x="228" y="260" text-anchor="middle" fill="#eab308" font-size="10" fill-opacity="0.7">Gives early clues</text>
+        <text x="228" y="275" text-anchor="middle" fill="#eab308" font-size="10" fill-opacity="0.7">about cation type</text>
+
+        <line x1="413" y1="206" x2="413" y2="240" stroke="#f87171" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="4,3"/>
+        <text x="413" y="260" text-anchor="middle" fill="#f87171" font-size="10" fill-opacity="0.7">Identifies acid part</text>
+        <text x="413" y="275" text-anchor="middle" fill="#f87171" font-size="10" fill-opacity="0.7">of the salt</text>
+
+        <line x1="602" y1="206" x2="602" y2="240" stroke="#93c5fd" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="4,3"/>
+        <text x="602" y="260" text-anchor="middle" fill="#93c5fd" font-size="10" fill-opacity="0.7">Identifies base part</text>
+        <text x="602" y="275" text-anchor="middle" fill="#93c5fd" font-size="10" fill-opacity="0.7">via group separation</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       PHASE 1 — DRY TESTS
+  ════════════════════════════════════ -->
+  <section class="section" id="dry-tests">
+    <div class="sec-head">
+      <span class="phase-badge p1">Phase 1</span>
+      <h2 class="sec-title">Physical Examination</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Colour Observations</div>
+      <table class="st">
+        <thead><tr><th>Colour</th><th>Ions Suggested</th></tr></thead>
+        <tbody>
+          <tr><td><span class="obs o-blue">Blue</span></td><td><span class="chem">Cu²⁺</span> — copper(II) salts (e.g. CuSO₄·5H₂O)</td></tr>
+          <tr><td><span class="obs o-green">Light Green</span> / <span class="obs o-yellow">Yellow-Brown</span></td><td><span class="chem">Fe²⁺</span> (light green) · <span class="chem">Fe³⁺</span> (yellow/brown)</td></tr>
+          <tr><td><span class="obs o-teal">Bright Green</span></td><td><span class="chem">Ni²⁺</span> — nickel salts</td></tr>
+          <tr><td><span class="obs o-pink">Light Pink</span></td><td><span class="chem">Mn²⁺</span> — manganese salts</td></tr>
+          <tr><td><span class="obs o-pink">Pink</span> / <span class="obs o-blue">Blue</span> / <span class="obs o-red">Red</span> / <span class="obs o-violet">Violet</span></td><td><span class="chem">Co²⁺</span> — cobalt salts</td></tr>
+          <tr><td><span class="obs o-white">White / Colourless</span></td><td>Na⁺, K⁺, Ca²⁺, Ba²⁺, Sr²⁺, Zn²⁺, Al³⁺, Mg²⁺, NH₄⁺ (suggests these; not definitive)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Smell Observations</div>
+      <table class="st">
+        <thead><tr><th>Smell</th><th>Gas</th><th>Anion Indicated</th></tr></thead>
+        <tbody>
+          <tr><td>Rotten Eggs</td><td><span class="chem">H₂S</span></td><td><span class="obs o-yellow">Sulphide S²⁻</span></td></tr>
+          <tr><td>Vinegar / Pungent</td><td><span class="chem">CH₃COOH</span></td><td><span class="obs o-white">Acetate CH₃COO⁻</span></td></tr>
+          <tr><td>Burning Sulphur</td><td><span class="chem">SO₂</span></td><td><span class="obs o-orange">Sulphite SO₃²⁻</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Specialized Dry Tests -->
+  <section class="section" id="specialized">
+    <div class="sec-head">
+      <span class="phase-badge p1">Phase 1</span>
+      <h2 class="sec-title">Specialized Dry Tests</h2>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">🔵 Borax Bead Test</div>
+        <p style="font-size:15px;margin-bottom:10px;">Borax <span class="chem">Na₂B₄O₇·10H₂O</span> decomposes on heating to give <strong>boric anhydride</strong> <span class="chem">B₂O₃</span>, which forms coloured <em>metal metaborates</em> with the salt.</p>
+        <div class="rxn"><div class="rxn-label">Oxidising Flame</div>B₂O₃ + CuSO₄ → <span class="obs o-teal">Cu(BO₂)₂ Blue-green</span> + SO₃</div>
+        <div class="rxn"><div class="rxn-label">Reducing Flame</div>2Cu(BO₂)₂ + 2NaBO₂ + C → <span class="obs o-white">2CuBO₂ Colourless</span></div>
+        <table class="st" style="margin-top:12px;">
+          <thead><tr><th>Bead Colour</th><th>Ion</th></tr></thead>
+          <tbody>
+            <tr><td><span class="obs o-teal">Blue (Oxidising)</span></td><td><span class="chem">Cu²⁺</span></td></tr>
+            <tr><td><span class="obs o-brown">Reddish Brown</span></td><td><span class="chem">Ni²⁺</span></td></tr>
+            <tr><td><span class="obs o-yellow">Yellow</span></td><td><span class="chem">Fe³⁺</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔥 Charcoal Cavity Test</div>
+        <p style="font-size:15px;margin-bottom:10px;">Salt + Na₂CO₃ heated on charcoal. Metal oxides or metallic beads form.</p>
+        <table class="st">
+          <thead><tr><th>Observation</th><th>Ion</th></tr></thead>
+          <tbody>
+            <tr><td><span class="obs o-yellow">Yellow (hot)</span> → <span class="obs o-white">Grey metal (cold)</span></td><td><span class="chem">Pb²⁺</span></td></tr>
+            <tr><td><span class="obs o-yellow">Yellow (hot)</span> → <span class="obs o-white">White (cold)</span></td><td><span class="chem">Zn²⁺</span><br><div class="rxn" style="margin:4px 0;">ZnCO₃ →<sub>Δ</sub> ZnO (<span class="obs o-yellow" style="font-size:11px;">yellow hot</span>/<span class="obs o-white" style="font-size:11px;">white cold</span>)</div></td></tr>
+            <tr><td><span class="obs o-red">Red metallic bead</span></td><td><span class="chem">Cu²⁺</span><br><div class="rxn" style="margin:4px 0;">CuO + C →<sub>Δ</sub> <span class="obs o-red" style="font-size:11px;">Cu red</span></div></td></tr>
+            <tr><td><span class="obs o-white">White residue</span> + Garlic odour</td><td><span class="chem">As³⁺</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🩵 Cobalt Nitrate Test <span style="font-size:13px;font-weight:400;color:var(--text-dim)">(on white charcoal residue)</span></div>
+      <div class="rxn">2Co(NO₃)₂ →<sub>Δ</sub> 2CoO + 4NO₂ + O₂ &nbsp;·&nbsp; CoO reacts to form coloured complexes</div>
+      <div class="flame-row">
+        <div class="fl-item"><div class="fl-color" style="color:#4ade80;">Green</div><div class="fl-ion">CoO·ZnO → Zn²⁺</div></div>
+        <div class="fl-item"><div class="fl-color" style="color:#f9a8d4;">Pink</div><div class="fl-ion">CoO·MgO → Mg²⁺</div></div>
+        <div class="fl-item"><div class="fl-color" style="color:#93c5fd;">Blue</div><div class="fl-ion">CoO·Al₂O₃ → Al³⁺</div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       PHASE 2 — ANION IDENTIFICATION
+  ════════════════════════════════════ -->
+  <section class="section" id="dil-acid">
+    <div class="sec-head">
+      <span class="phase-badge p2">Phase 2 — Anions</span>
+      <h2 class="sec-title">Dilute H₂SO₄ Group</h2>
+    </div>
+    <div class="note"><span>💡</span><span>Trigger: 0.1 g salt + 1–2 mL <strong>Dilute H₂SO₄</strong>. Observe gas, colour, and smell.</span></div>
+
+    <!-- Flowchart for dilute group -->
+    <div class="fc-wrap" style="margin-bottom:22px;">
+      <svg viewBox="0 0 700 130" width="660" height="130" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono', monospace">
+        <defs><marker id="a2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#2a4070"/></marker></defs>
+        <rect x="5" y="40" width="90" height="50" rx="8" fill="#141e38" stroke="#2a4070" stroke-width="1"/>
+        <text x="50" y="62" text-anchor="middle" fill="#eef2ff" font-size="10">Add Dilute</text>
+        <text x="50" y="76" text-anchor="middle" fill="#eef2ff" font-size="10">H₂SO₄</text>
+        <line x1="95" y1="65" x2="118" y2="65" stroke="#2a4070" stroke-width="1.2" marker-end="url(#a2)"/>
+        <!-- CO2 -->
+        <rect x="120" y="10" width="100" height="42" rx="7" fill="#141e38" stroke="#5f7499" stroke-width="1"/>
+        <text x="170" y="30" text-anchor="middle" fill="#eef2ff" font-size="10">Effervescence?</text>
+        <text x="170" y="44" text-anchor="middle" fill="#fde047" font-size="9">CO₂→Lime water milky</text>
+        <text x="170" y="56" text-anchor="middle" fill="#9ca3af" font-size="9">CO₃²⁻ present</text>
+        <!-- H2S -->
+        <rect x="120" y="58" width="100" height="40" rx="7" fill="#141e38" stroke="#5f7499" stroke-width="1"/>
+        <text x="170" y="75" text-anchor="middle" fill="#eef2ff" font-size="10">Rotten egg smell?</text>
+        <text x="170" y="89" text-anchor="middle" fill="#9ca3af" font-size="9">S²⁻ present</text>
+        <!-- SO2 -->
+        <rect x="120" y="104" width="100" height="22" rx="7" fill="#141e38" stroke="#5f7499" stroke-width="1"/>
+        <text x="170" y="119" text-anchor="middle" fill="#eef2ff" font-size="10">Burning sulphur → SO₃²⁻</text>
+        <!-- lines -->
+        <line x1="119" y1="30" x2="222" y2="30" stroke="#5f7499" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <line x1="119" y1="78" x2="222" y2="78" stroke="#5f7499" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <line x1="119" y1="115" x2="222" y2="115" stroke="#5f7499" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <!-- Confirmatory -->
+        <rect x="240" y="10" width="130" height="40" rx="7" fill="#1a2010" stroke="#eab308" stroke-width="1" stroke-opacity="0.4"/>
+        <text x="305" y="27" text-anchor="middle" fill="#eab308" font-size="9">Ca(OH)₂ → milky</text>
+        <text x="305" y="40" text-anchor="middle" fill="#fde047" font-size="9">★ CaCO₃↓ White</text>
+        <rect x="240" y="58" width="130" height="40" rx="7" fill="#1a1020" stroke="#f87171" stroke-width="1" stroke-opacity="0.4"/>
+        <text x="305" y="73" text-anchor="middle" fill="#f87171" font-size="9">Pb-acetate paper</text>
+        <text x="305" y="86" text-anchor="middle" fill="#9ca3af" font-size="9">★ PbS Black</text>
+        <rect x="240" y="104" width="130" height="22" rx="7" fill="#1a1510" stroke="#f97316" stroke-width="1" stroke-opacity="0.4"/>
+        <text x="305" y="119" text-anchor="middle" fill="#fdba74" font-size="9">★ K₂Cr₂O₇ turns green</text>
+        <!-- Second set - NO2, acetate -->
+        <rect x="390" y="10" width="130" height="42" rx="7" fill="#141e38" stroke="#5f7499" stroke-width="1"/>
+        <text x="455" y="28" text-anchor="middle" fill="#eef2ff" font-size="10">Brown gas evolved?</text>
+        <text x="455" y="41" text-anchor="middle" fill="#fdba74" font-size="9">NO₂↑ → NO₂⁻ present</text>
+        <text x="455" y="53" text-anchor="middle" fill="#9ca3af" font-size="8">Griss-Ilosvay: red azo dye</text>
+        <rect x="390" y="59" width="130" height="40" rx="7" fill="#141e38" stroke="#5f7499" stroke-width="1"/>
+        <text x="455" y="75" text-anchor="middle" fill="#eef2ff" font-size="10">Fruity odour?</text>
+        <text x="455" y="89" text-anchor="middle" fill="#9ca3af" font-size="9">CH₃COO⁻ (Ester test)</text>
+      </svg>
+    </div>
+
+    <!-- CO3 -->
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">CO₃²⁻</div>
+        <div class="anion-name">Carbonate</div>
+        <div style="margin-left:auto;"><span class="obs o-white">Colourless effervescence</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">Na₂CO₃ + H₂SO₄ → Na₂SO₄ + H₂O + CO₂↑</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#86efac;"></span><span>Lime water turns <span class="obs o-white">milky</span>: Ca(OH)₂ + CO₂ → <strong>CaCO₃↓ White</strong> + H₂O</span></li>
+          <li><span class="sig-dot" style="background:#5f7499;"></span><span>Milkiness disappears with excess CO₂ → soluble <span class="chem">Ca(HCO₃)₂</span> forms.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- S2- -->
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">S²⁻</div>
+        <div class="anion-name">Sulphide</div>
+        <div style="margin-left:auto;"><span class="obs o-yellow">Rotten egg smell (H₂S)</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">Na₂S + H₂SO₄ → Na₂SO₄ + H₂S↑ (rotten eggs)</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#9ca3af;"></span><span>Lead acetate paper turns <span class="obs o-black">Black</span>: (CH₃COO)₂Pb + H₂S → <strong>PbS↓ Black</strong> + 2CH₃COOH</span></li>
+          <li><span class="sig-dot" style="background:#d8b4fe;"></span><span><strong>Sodium Nitroprusside</strong> <span class="chem">Na₂[Fe(CN)₅NO]</span> turns <span class="obs o-violet">Purple/Violet</span>: Na₂S + Na₂[Fe(CN)₅NO] → Na₄[Fe(CN)₅NOS]</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SO3 2- -->
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">SO₃²⁻</div>
+        <div class="anion-name">Sulphite</div>
+        <div style="margin-left:auto;"><span class="obs o-orange">Burning sulphur smell (SO₂)</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">Na₂SO₃ + H₂SO₄ → Na₂SO₄ + H₂O + SO₂↑</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#86efac;"></span><span>Acidified K₂Cr₂O₇ turns <span class="obs o-green">Green</span>: K₂Cr₂O₇ + H₂SO₄ + 3SO₂ → K₂SO₄ + <strong>Cr₂(SO₄)₃ Green</strong> + H₂O</span></li>
+          <li><span class="sig-dot" style="background:#fde047;"></span><span>BaCl₂ → <span class="obs o-white">White BaSO₃↓</span> which decolourises <span class="obs o-pink">pink KMnO₄</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- NO2- -->
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">NO₂⁻</div>
+        <div class="anion-name">Nitrite</div>
+        <div style="margin-left:auto;"><span class="obs o-brown">Brown gas (NO₂)</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">3HNO₂ → HNO₃ + 2NO + H₂O &nbsp;·&nbsp; 2NO + O₂ → 2NO₂↑ Brown gas</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#fca5a5;"></span><span><strong>Griss-Ilosvay Test:</strong> Sulphanilic acid + 1-naphthylamine → <span class="obs o-red">Red azo dye</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CH3COO- -->
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">CH₃COO⁻</div>
+        <div class="anion-name">Acetate</div>
+        <div style="margin-left:auto;"><span class="obs o-white">Vinegar smell</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">Ester Test: Salt + C₂H₅OH + Conc. H₂SO₄ → CH₃COOC₂H₅ (fruity odour)</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#fca5a5;"></span><span>Neutral FeCl₃ → <span class="obs o-red">Deep Red</span> [Fe₃(OH)₂(CH₃COO)₆]⁺, which on boiling gives <span class="obs o-brown">Brown-Red</span> [Fe(OH)₂(CH₃COO)]</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONC H2SO4 group -->
+  <section class="section" id="conc-acid">
+    <div class="sec-head">
+      <span class="phase-badge p2">Phase 2 — Anions</span>
+      <h2 class="sec-title">Concentrated H₂SO₄ Group</h2>
+    </div>
+    <div class="note"><span>⚠️</span><span>Trigger: 0.1 g salt + 3–4 drops <strong>Conc. H₂SO₄</strong>. Test evolved gases carefully.</span></div>
+
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">Cl⁻</div>
+        <div class="anion-name">Chloride</div>
+        <div style="margin-left:auto;"><span class="obs o-white">Colourless, pungent HCl gas</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">NaCl + H₂SO₄ → NaHSO₄ + HCl↑</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#f3f4f6;"></span><span>HCl + NH₃ → <span class="obs o-white">NH₄Cl White fumes</span></span></li>
+          <li><span class="sig-dot" style="background:#fde047;"></span><span><strong>Chromyl Chloride Test:</strong> Salt + K₂Cr₂O₇ + Conc.H₂SO₄ → <span class="obs o-red">CrO₂Cl₂ Red vapours</span> → through NaOH → <span class="obs o-yellow">Na₂CrO₄ Yellow</span> → + Pb(OAc)₂ → <span class="obs o-yellow">PbCrO₄↓ Yellow</span></span></li>
+          <li><span class="sig-dot" style="background:#f3f4f6;"></span><span>AgNO₃ → <span class="obs o-white">AgCl↓ White</span>, soluble in NH₄OH as [Ag(NH₃)₂]Cl</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">Br⁻</div>
+        <div class="anion-name">Bromide</div>
+        <div style="margin-left:auto;"><span class="obs o-brown">Reddish-brown Br₂ vapours</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">2NaBr + 2H₂SO₄ → Br₂↑ + SO₂ + Na₂SO₄ + 2H₂O</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#fdba74;"></span><span><strong>Layer Test (CCl₄):</strong> 2NaBr + Cl₂ → 2NaCl + Br₂ → <span class="obs o-orange">Orange-brown organic layer</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">I⁻</div>
+        <div class="anion-name">Iodide</div>
+        <div style="margin-left:auto;"><span class="obs o-violet">Violet I₂ vapours</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">2NaI + 2H₂SO₄ → Na₂SO₄ + SO₂ + 2H₂O + I₂↑ Violet vapours</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#c4b5fd;"></span><span><strong>Layer Test (CCl₄):</strong> 2NaI + Cl₂ → 2NaCl + I₂ → <span class="obs o-violet">Violet organic layer</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">NO₃⁻</div>
+        <div class="anion-name">Nitrate</div>
+        <div style="margin-left:auto;"><span class="obs o-brown">Brown NO₂ fumes</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">2NaNO₃ + 4H₂SO₄ + 3Cu → 3CuSO₄ (Blue) + 2NO₂↑ Brown + 4H₂O</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#fbbf24;"></span><span><strong>Brown Ring Test:</strong> FeSO₄ + NO → <span class="obs o-brown">[Fe(NO)]SO₄ Dark brown ring</span> at junction of FeSO₄ and conc. H₂SO₄</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="anion-block">
+      <div class="anion-head">
+        <div class="anion-formula">C₂O₄²⁻</div>
+        <div class="anion-name">Oxalate</div>
+        <div style="margin-left:auto;"><span class="obs o-white">CO₂ + CO (blue flame)</span></div>
+      </div>
+      <div class="anion-body">
+        <div class="rxn">(COONa)₂ + H₂SO₄ → Na₂SO₄ + H₂O + CO₂↑ + CO↑ (burns with blue flame)</div>
+        <ul class="sig-list">
+          <li><span class="sig-dot" style="background:#f9a8d4;"></span><span>Decolourises acidified <span class="obs o-pink">pink KMnO₄</span>: 2KMnO₄ + 3H₂SO₄ + 5H₂C₂O₄ → 2MnSO₄ + K₂SO₄ + 8H₂O + 10CO₂</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Special Anion Group -->
+  <section class="section" id="special-anion">
+    <div class="sec-head">
+      <span class="phase-badge p2">Phase 2 — Anions</span>
+      <h2 class="sec-title">Special Group</h2>
+    </div>
+    <div class="g2">
+      <div class="anion-block">
+        <div class="anion-head">
+          <div class="anion-formula">SO₄²⁻</div>
+          <div class="anion-name">Sulphate</div>
+        </div>
+        <div class="anion-body">
+          <ul class="sig-list">
+            <li><span class="sig-dot" style="background:#f3f4f6;"></span><span>BaCl₂ → <span class="obs o-white">BaSO₄↓ White</span>, insoluble in conc. HCl and HNO₃ (highly insoluble, K<sub>sp</sub> very small)</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="anion-block">
+        <div class="anion-head">
+          <div class="anion-formula">PO₄³⁻</div>
+          <div class="anion-name">Phosphate</div>
+        </div>
+        <div class="anion-body">
+          <ul class="sig-list">
+            <li><span class="sig-dot" style="background:#fef08a;"></span><span>Ammonium molybdate + HNO₃ → <span class="obs o-canary">(NH₄)₃[P(Mo₃O₁₀)₄]↓ Canary Yellow</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       PHASE 3 — CATION ANALYSIS
+  ════════════════════════════════════ -->
+  <section class="section" id="cation-ladder">
+    <div class="sec-head">
+      <span class="phase-badge p3">Phase 3 — Cations</span>
+      <h2 class="sec-title">Cation Group Separation Ladder</h2>
+    </div>
+
+    <div class="note"><span>📌</span><span>Original Solution (O.S.) is taken through each group sequentially. Each group's precipitating reagent is added; the filtrate passes on to the next group.</span></div>
+    <div style="margin-top:20px;">
+
+      <!-- Group 0 -->
+      <div class="cation-group">
+        <div class="grp-reagent">
+          <div class="grp-r-label">Reagent</div>
+          NaOH<br>(heat)
+        </div>
+        <div class="grp-content">
+          <div class="grp-num">Group 0 — Ammonium</div>
+          <div class="ion-tags"><span class="itag" style="background:rgba(168,85,247,.15);color:#d8b4fe;border:1px solid rgba(168,85,247,.3);">NH₄⁺</span></div>
+          <div class="grp-note">Salt + NaOH → <span class="obs o-white">NH₃↑</span> (pungent, turns moist red litmus blue). <strong>Nessler's reagent</strong> <span class="chem">K₂HgI₄</span> → <span class="obs o-brown">Brown precipitate</span> of HgO·Hg(NH₂)I.</div>
+        </div>
+      </div>
+
+      <!-- Group I -->
+      <div class="cation-group">
+        <div class="grp-reagent">
+          <div class="grp-r-label">Reagent</div>
+          Dilute HCl
+        </div>
+        <div class="grp-content">
+          <div class="grp-num">Group I — Lead</div>
+          <div class="ion-tags"><span class="itag" style="background:rgba(209,213,219,.1);color:#f3f4f6;border:1px solid rgba(209,213,219,.25);">Pb²⁺</span></div>
+          <div class="grp-note">O.S. + Dilute HCl → <span class="obs o-white">PbCl₂↓ White</span>. Confirmatory: KI → <span class="obs o-yellow">PbI₂↓ Yellow</span>; K₂CrO₄ → <span class="obs o-yellow">PbCrO₄↓ Yellow</span>. PbCrO₄ soluble in NaOH as Na₂[Pb(OH)₄].</div>
+        </div>
+      </div>
+
+      <!-- Group IIA -->
+      <div class="cation-group">
+        <div class="grp-reagent">
+          <div class="grp-r-label">Reagent</div>
+          H₂S<br>(acidic)
+        </div>
+        <div class="grp-content">
+          <div class="grp-num">Group IIA — Copper Subgroup</div>
+          <div class="ion-tags">
+            <span class="itag" style="background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.3);">Cu²⁺</span>
+            <span class="itag" style="background:rgba(209,213,219,.1);color:#f3f4f6;border:1px solid rgba(209,213,219,.25);">Pb²⁺</span>
+          </div>
+          <div class="grp-note">H₂S in acidic medium → <span class="obs o-black">Black sulphides</span> (PbS, CuS). Cu²⁺: excess NH₄OH → <span class="obs o-blue">[Cu(NH₃)₄]SO₄ Deep Blue</span>. Potassium ferrocyanide → <span class="obs o-brown">Cu₂[Fe(CN)₆]↓ Chocolate Brown</span>.</div>
+        </div>
+      </div>
+
+      <!-- Group IIB -->
+      <div class="cation-group">
+        <div class="grp-reagent">
+          <div class="grp-r-label">Reagent</div>
+          H₂S<br>(acidic)
+        </div>
+        <div class="grp-content">
+          <div class="grp-num">Group IIB — Arsenic Subgroup</div>
+          <div class="ion-tags">
+            <span class="itag" style="background:rgba(234,179,8,.14);color:#fde047;border:1px solid rgba(234,179,8,.3);">As³⁺</span>
+          </div>
+          <div class="grp-note">H₂S → <span class="obs o-yellow">As₂S₃↓ Yellow</span>, soluble in yellow ammonium sulphide as (NH₄)₃AsS₄. Conc. HNO₃ → H₃AsO₄ → ammonium molybdate → <span class="obs o-canary">Canary Yellow↓</span>.</div>
+        </div>
+      </div>
+
+      <!-- Group III -->
+      <div class="cation-group">
+        <div class="grp-reagent">
+          <div class="grp-r-label">Reagent</div>
+          NH₄Cl +<br>NH₄OH
+        </div>
+        <div class="grp-content">
+          <div class="grp-num">Group III — Iron & Aluminium</div>
+          <div class="ion-tags">
+            <span class="itag" style="background:rgba(180,83,9,.18);color:#fbbf24;border:1px solid rgba(180,83,9,.35);">Fe³⁺</span>
+            <span class="itag" style="background:rgba(209,213,219,.1);color:#f3f4f6;border:1px solid rgba(209,213,219,.25);">Al³⁺</span>
+          </div>
+          <div class="grp-note">
+            <strong>Fe³⁺:</strong> <span class="obs o-brown">Fe(OH)₃↓ Brown</span>. KSCN → <span class="obs o-red">[Fe(SCN)]²⁺ Blood Red</span>. K₄[Fe(CN)₆] → <span class="obs o-blue">Prussian Blue Fe₄[Fe(CN)₆]₃</span>.<br>
+            <strong>Al³⁺:</strong> <span class="obs o-white">Al(OH)₃↓ White gelatinous</span>. Soluble in NaOH as NaAlO₂. Lake Test → <span class="obs o-blue">Blue mass</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Group IV -->
+      <div class="cation-group">
+        <div class="grp-reagent">
+          <div class="grp-r-label">Reagent</div>
+          H₂S<br>(alkaline)
+        </div>
+        <div class="grp-content">
+          <div class="grp-num">Group IV — Zinc, Manganese, Nickel, Cobalt</div>
+          <div class="ion-tags">
+            <span class="itag" style="background:rgba(209,213,219,.1);color:#f3f4f6;border:1px solid rgba(209,213,219,.25);">Zn²⁺</span>
+            <span class="itag" style="background:rgba(236,72,153,.13);color:#f9a8d4;border:1px solid rgba(236,72,153,.3);">Mn²⁺</span>
+            <span class="itag" style="background:rgba(34,197,94,.13);color:#86efac;border:1px solid rgba(34,197,94,.3);">Ni²⁺</span>
+            <span class="itag" style="background:rgba(249,115,22,.13);color:#fdba74;border:1px solid rgba(249,115,22,.3);">Co²⁺</span>
+          </div>
+          <div class="grp-note">
+            <strong>Zn²⁺:</strong> <span class="obs o-white">ZnS↓ White</span>. NaOH → Na₂ZnO₂.<br>
+            <strong>Mn²⁺:</strong> <span class="obs o-flesh">MnS↓ Flesh coloured</span>. NaOH → <span class="obs o-white">Mn(OH)₂ White</span> → <span class="obs o-brown">MnO(OH)₂ Brown</span> on keeping.<br>
+            <strong>Ni²⁺:</strong> <span class="obs o-black">NiS↓ Black</span>. Dimethyl glyoxime (alkaline) → <span class="obs o-red">Bright Red precipitate</span>.<br>
+            <strong>Co²⁺:</strong> <span class="obs o-black">CoS↓ Black</span>. KNO₂ + acetic acid → <span class="obs o-yellow">K₃[Co(NO₂)₆]↓ Yellow</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Group V -->
+      <div class="cation-group">
+        <div class="grp-reagent">
+          <div class="grp-r-label">Reagent</div>
+          (NH₄)₂CO₃
+        </div>
+        <div class="grp-content">
+          <div class="grp-num">Group V — Barium, Strontium, Calcium</div>
+          <div class="ion-tags">
+            <span class="itag" style="background:rgba(234,179,8,.14);color:#fde047;border:1px solid rgba(234,179,8,.3);">Ba²⁺</span>
+            <span class="itag" style="background:rgba(239,68,68,.13);color:#fca5a5;border:1px solid rgba(239,68,68,.3);">Sr²⁺</span>
+            <span class="itag" style="background:rgba(249,115,22,.13);color:#fdba74;border:1px solid rgba(249,115,22,.3);">Ca²⁺</span>
+          </div>
+          <div class="grp-note">
+            <strong>Ba²⁺:</strong> K₂CrO₄ → <span class="obs o-yellow">BaCrO₄↓ Yellow</span>. Flame: <span class="obs o-green">Grassy Green</span>.<br>
+            <strong>Sr²⁺:</strong> (NH₄)₂SO₄ → <span class="obs o-white">SrSO₄↓ White</span>. Flame: <span class="obs o-red">Crimson Red</span>.<br>
+            <strong>Ca²⁺:</strong> Ammonium oxalate → <span class="obs o-white">(COO)₂Ca↓ White</span>. Flame: <span class="obs o-orange">Brick Red</span>.
+          </div>
+          <div class="flame-row">
+            <div class="fl-item"><div class="fl-color" style="color:#4ade80;">🔥 Grassy Green</div><div class="fl-ion">Ba²⁺</div></div>
+            <div class="fl-item"><div class="fl-color" style="color:#ef4444;">🔥 Crimson Red</div><div class="fl-ion">Sr²⁺</div></div>
+            <div class="fl-item"><div class="fl-color" style="color:#f97316;">🔥 Brick Red</div><div class="fl-ion">Ca²⁺</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Group VI -->
+      <div class="cation-group">
+        <div class="grp-reagent">
+          <div class="grp-r-label">Reagent</div>
+          Na₂HPO₄
+        </div>
+        <div class="grp-content">
+          <div class="grp-num">Group VI — Magnesium</div>
+          <div class="ion-tags"><span class="itag" style="background:rgba(45,212,191,.13);color:#5eead4;border:1px solid rgba(45,212,191,.3);">Mg²⁺</span></div>
+          <div class="grp-note">Disodium hydrogen phosphate (Na₂HPO₄) + NH₄Cl + NH₄OH → <span class="obs o-white">Mg(NH₄)PO₄↓ White crystalline</span> precipitate (magnesium ammonium phosphate).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cation Details I -->
+  <section class="section" id="grp-0-I">
+    <div class="sec-head">
+      <span class="phase-badge p3">Phase 3 — Cations</span>
+      <h2 class="sec-title">Groups 0 &amp; I — NH₄⁺ and Pb²⁺</h2>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Group 0 — Ammonium Ion NH₄⁺</div>
+        <div class="rxn">Salt + NaOH →<sub>heat</sub> NH₃↑ (pungent, alkaline gas)</div>
+        <p style="font-size:15px;margin-top:8px;"><strong>Nessler's Reagent</strong> <span class="chem">K₂HgI₄</span> test:</p>
+        <div class="rxn">NH₃ + K₂HgI₄ + KOH → <span class="obs o-brown">HgO·Hg(NH₂)I Brown ppt</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Group I — Lead Pb²⁺</div>
+        <div class="rxn">O.S. + Dilute HCl → <span class="obs o-white">PbCl₂↓ White</span> (soluble in hot water)</div>
+        <p style="font-size:15px;margin-top:8px;">Confirmatory reactions:</p>
+        <div class="rxn">KI → <span class="obs o-yellow">PbI₂↓ Yellow</span><br>K₂CrO₄ → <span class="obs o-yellow">PbCrO₄↓ Yellow</span><br>PbCrO₄ + NaOH (excess) → Na₂[Pb(OH)₄] (soluble)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cation Groups II -->
+  <section class="section" id="grp-II">
+    <div class="sec-head">
+      <span class="phase-badge p3">Phase 3 — Cations</span>
+      <h2 class="sec-title">Groups IIA &amp; IIB — H₂S (Acidic)</h2>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Group IIA — Cu²⁺ (Copper Subgroup)</div>
+        <div class="rxn">Cu²⁺ + H₂S → <span class="obs o-black">CuS↓ Black</span></div>
+        <div class="rxn">Cu²⁺ + excess NH₄OH → <span class="obs o-blue">[Cu(NH₃)₄]SO₄ Deep Blue</span></div>
+        <div class="rxn">Cu²⁺ + K₄[Fe(CN)₆] → <span class="obs o-brown">Cu₂[Fe(CN)₆]↓ Chocolate Brown</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Group IIB — As³⁺ (Arsenic Subgroup)</div>
+        <div class="rxn">As³⁺ + H₂S → <span class="obs o-yellow">As₂S₃↓ Yellow</span></div>
+        <div class="rxn">As₂S₃ + (NH₄)₂S (yellow) → <span class="obs o-white">(NH₄)₃AsS₄ soluble</span></div>
+        <div class="rxn">H₃AsO₄ + ammonium molybdate → <span class="obs o-canary">(NH₄)₃[As(Mo₃O₁₀)₄]↓ Canary Yellow</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cation Groups III & IV -->
+  <section class="section" id="grp-III">
+    <div class="sec-head">
+      <span class="phase-badge p3">Phase 3 — Cations</span>
+      <h2 class="sec-title">Groups III &amp; IV</h2>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Group III — Fe³⁺</div>
+        <div class="rxn">Fe³⁺ + NH₄OH → <span class="obs o-brown">Fe(OH)₃↓ Brown</span></div>
+        <div class="rxn">Fe³⁺ + KSCN → <span class="obs o-red">[Fe(SCN)]²⁺ Blood Red</span></div>
+        <div class="rxn">Fe³⁺ + K₄[Fe(CN)₆] → <span class="obs o-blue">Fe₄[Fe(CN)₆]₃ Prussian Blue</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Group III — Al³⁺</div>
+        <div class="rxn">Al³⁺ + NH₄OH → <span class="obs o-white">Al(OH)₃↓ White gelatinous</span></div>
+        <div class="rxn">Al(OH)₃ + NaOH → NaAlO₂ (sodium meta aluminate, soluble)</div>
+        <div class="rxn">Lake Test → <span class="obs o-blue">Blue mass</span> (aluminium-dye complex)</div>
+      </div>
+    </div>
+    <div class="g2" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-title">Group IV — Ni²⁺ &amp; Co²⁺</div>
+        <div class="rxn">Ni²⁺ + H₂S (alkaline) → <span class="obs o-black">NiS↓ Black</span></div>
+        <div class="rxn">Ni²⁺ + dimethyl glyoxime (alk.) → <span class="obs o-red">Bright Red ppt</span></div>
+        <div class="rxn">Co²⁺ + H₂S → <span class="obs o-black">CoS↓ Black</span></div>
+        <div class="rxn">Co²⁺ + KNO₂ + CH₃COOH → <span class="obs o-yellow">K₃[Co(NO₂)₆]↓ Yellow</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Group IV — Zn²⁺ &amp; Mn²⁺</div>
+        <div class="rxn">Zn²⁺ + H₂S (alkaline) → <span class="obs o-white">ZnS↓ White</span></div>
+        <div class="rxn">Zn²⁺ + NaOH (excess) → Na₂ZnO₂ (sodium zincate, soluble)</div>
+        <div class="rxn">Mn²⁺ + NH₄OH → <span class="obs o-flesh">MnS↓ Flesh coloured</span></div>
+        <div class="rxn">Mn(OH)₂ <span class="obs o-white">White</span> → (on keeping) → <span class="obs o-brown">MnO(OH)₂ Brown</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Groups V & VI -->
+  <section class="section" id="grp-V-VI">
+    <div class="sec-head">
+      <span class="phase-badge p3">Phase 3 — Cations</span>
+      <h2 class="sec-title">Groups V &amp; VI</h2>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Group V — Ba²⁺, Sr²⁺, Ca²⁺</div>
+        <div class="rxn">All three: (NH₄)₂CO₃ → white carbonates↓</div>
+        <div class="rxn">Ba²⁺ + K₂CrO₄ → <span class="obs o-yellow">BaCrO₄↓ Yellow</span></div>
+        <div class="rxn">Sr²⁺ + (NH₄)₂SO₄ → <span class="obs o-white">SrSO₄↓ White</span></div>
+        <div class="rxn">Ca²⁺ + (COO)₂(NH₄)₂ → <span class="obs o-white">(COO)₂Ca↓ White</span></div>
+        <p style="font-size:14px;margin-top:10px;color:var(--text-dim);font-style:italic;">Flame tests are definitive for Group V:</p>
+        <div class="flame-row">
+          <div class="fl-item"><div class="fl-color" style="color:#4ade80;">🔥 Grassy Green</div><div class="fl-ion">Ba²⁺</div></div>
+          <div class="fl-item"><div class="fl-color" style="color:#ef4444;">🔥 Crimson Red</div><div class="fl-ion">Sr²⁺</div></div>
+          <div class="fl-item"><div class="fl-color" style="color:#f97316;">🔥 Brick Red</div><div class="fl-ion">Ca²⁺</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Group VI — Mg²⁺</div>
+        <div class="rxn">Mg²⁺ + Na₂HPO₄ + NH₄Cl + NH₄OH →<br><span class="obs o-white">Mg(NH₄)PO₄↓ White crystalline</span><br>(magnesium ammonium phosphate)</div>
+        <div class="note" style="margin-top:12px;"><span>ℹ️</span><span>Mg²⁺ does not precipitate with H₂S or (NH₄)₂CO₃ under standard conditions — hence grouped last.</span></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       COLOUR REFERENCE
+  ════════════════════════════════════ -->
+  <section class="section" id="color-ref">
+    <div class="sec-head">
+      <span class="phase-badge pref">Reference</span>
+      <h2 class="sec-title">Observation Colour Reference</h2>
+    </div>
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(59,130,246,.45);color:#bfdbfe;">Deep Blue</div>
+        <div class="sw-info"><div class="sw-name">Deep Blue Solution</div><div class="sw-ions">[Cu(NH₃)₄]SO₄</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(59,130,246,.2);color:#93c5fd;">Light Blue</div>
+        <div class="sw-info"><div class="sw-name">Blue Precipitate</div><div class="sw-ions">Cu²⁺ (borax bead)</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(22,163,74,.45);color:#bbf7d0;">Prussian Blue</div>
+        <div class="sw-info"><div class="sw-name">Prussian Blue ppt</div><div class="sw-ions">Fe₄[Fe(CN)₆]₃</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(180,83,9,.55);color:#fde68a;">Brown ppt</div>
+        <div class="sw-info"><div class="sw-name">Brown Precipitate</div><div class="sw-ions">Fe(OH)₃ · Nessler</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(239,68,68,.5);color:#fca5a5;">Red / Blood Red</div>
+        <div class="sw-info"><div class="sw-name">Blood Red Complex</div><div class="sw-ions">[Fe(SCN)]²⁺</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(220,38,38,.4);color:#fecaca;">Deep Red Solution</div>
+        <div class="sw-info"><div class="sw-name">Deep Red Complex</div><div class="sw-ions">Fe₃(OH)₂(CH₃COO)₆</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(34,197,94,.45);color:#bbf7d0;">Bright Red ppt</div>
+        <div class="sw-info"><div class="sw-name">Bright Red ppt</div><div class="sw-ions">Ni-dimethyl glyoxime</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(30,30,50,.9);border:1px solid #4b5563;color:#9ca3af;">Black ppt</div>
+        <div class="sw-info"><div class="sw-name">Black Precipitates</div><div class="sw-ions">PbS, CuS, NiS, CoS</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(209,213,219,.35);color:#f3f4f6;">White ppt</div>
+        <div class="sw-info"><div class="sw-name">White Precipitates</div><div class="sw-ions">PbCl₂, Al(OH)₃, Mg(NH₄)PO₄</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(234,179,8,.4);color:#fef08a;">Yellow ppt</div>
+        <div class="sw-info"><div class="sw-name">Yellow Precipitates</div><div class="sw-ions">As₂S₃, PbI₂, BaCrO₄</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(250,204,21,.45);color:#fef3c7;">Canary Yellow</div>
+        <div class="sw-info"><div class="sw-name">Canary Yellow ppt</div><div class="sw-ions">(NH₄)₃[P(Mo₃O₁₀)₄]</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(249,115,22,.45);color:#fed7aa;">Orange-Brown</div>
+        <div class="sw-info"><div class="sw-name">Orange-Brown ppt</div><div class="sw-ions">Br₂ (CCl₄ layer)</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(139,92,246,.35);color:#d8b4fe;">Violet / Purple</div>
+        <div class="sw-info"><div class="sw-name">Violet / Purple</div><div class="sw-ions">I₂ (CCl₄) · Fe-NO (Ring)</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(224,149,117,.35);color:#fdba74;">Flesh Coloured</div>
+        <div class="sw-info"><div class="sw-name">Flesh Coloured ppt</div><div class="sw-ions">MnS</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       DRY TESTS REFERENCE
+  ════════════════════════════════════ -->
+  <section class="section" id="dry-tests-detail">
+    <div class="sec-head">
+      <span class="phase-badge p1">Phase 1</span>
+      <h2 class="sec-title">Detailed Dry Tests — Charcoal Cavity, Borax Bead, Cobalt Nitrate</h2>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Charcoal Cavity Test</div>
+        <div class="rxn">Salt + Na₂CO₃ heated on charcoal at high temperature</div>
+        <div style="margin-top:12px;font-size:14px;">
+          <strong>Observations:</strong>
+          <ul class="sig-list">
+            <li><span class="sig-dot" style="background:#fde047;"></span>Pb²⁺: <span class="obs o-yellow">Yellow bead (hot)</span> → <span class="obs o-gray">Grey metal (cold)</span></li>
+            <li><span class="sig-dot" style="background:#fde047;"></span>Zn²⁺: <span class="obs o-yellow">Yellow bead (hot)</span> → <span class="obs o-white">White powder (cold)</span> — <span class="chem">ZnO</span></li>
+            <li><span class="sig-dot" style="background:#f3f4f6;"></span>As³⁺: <span class="obs o-white">White powder</span> + characteristic <span class="obs o-white">garlic odour</span></li>
+            <li><span class="sig-dot" style="background:#86efac;"></span>Cu²⁺: <span class="obs o-red">Red metallic beads</span> — <span class="chem">Cu</span> metal formed by reduction</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Borax Bead Test (Oxidising Flame)</div>
+        <div class="rxn">Borax <span class="chem">Na₂B₄O₇·10H₂O</span> + salt heated in loop → <span class="chem">B₂O₃</span> glassy bead</div>
+        <div style="margin-top:12px;font-size:14px;">
+          <strong>Metal Metaborate Colours (Oxidising Flame):</strong>
+          <ul class="sig-list">
+            <li><span class="sig-dot" style="background:#93c5fd;"></span>Cu²⁺: <span class="obs o-blue">Blue-green bead</span> — <span class="chem">Cu(BO₂)₂</span></li>
+            <li><span class="sig-dot" style="background:#fde047;"></span>Fe³⁺: <span class="obs o-yellow">Yellow-brown bead</span></li>
+            <li><span class="sig-dot" style="background:#a78bfa;"></span>Ni²⁺: <span class="obs o-purple">Reddish-brown bead</span></li>
+            <li><span class="sig-dot" style="background:#fed7aa;"></span>Co²⁺: <span class="obs o-orange">Blue bead (oxidising)</span> → <span class="obs o-red">Red (reducing)</span></li>
+            <li><span class="sig-dot" style="background:#86efac;"></span>Mn²⁺: <span class="obs o-pink">Violet bead</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">Cobalt Nitrate Test (on White Charcoal Residue)</div>
+      <div class="rxn">2Co(NO₃)₂ <span style="font-size:0.9em;">heated</span> → 2CoO + 4NO₂ + O₂</div>
+      <p style="margin-top:12px;font-size:14px;color:var(--text-dim);">CoO reacts with metal oxides in residue to form coloured complexes:</p>
+      <ul class="sig-list" style="margin-top:8px;">
+        <li><span class="sig-dot" style="background:#86efac;"></span>Zn²⁺: <span class="obs o-green">Green colour</span> — CoO·ZnO</li>
+        <li><span class="sig-dot" style="background:#f9a8d4;"></span>Mg²⁺: <span class="obs o-pink">Pink colour</span> — CoO·MgO</li>
+        <li><span class="sig-dot" style="background:#93c5fd;"></span>Al³⁺: <span class="obs o-blue">Blue colour</span> — CoO·Al₂O₃</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       VENN DIAGRAM SECTION
+  ════════════════════════════════════ -->
+  <section class="section" id="venn-diagram">
+    <div class="sec-head">
+      <span class="phase-badge pref">Visual Reference</span>
+      <h2 class="sec-title">Systematic Analysis Pathways</h2>
+    </div>
+    <div class="fc-wrap" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;">
+      <svg viewBox="0 0 520 200" width="100%" height="250">
+        <!-- Borax Bead circle -->
+        <circle cx="120" cy="90" r="70" fill="rgba(91,141,240,.1)" stroke="#5b8df0" stroke-width="2" opacity="0.6"/>
+        <!-- Charcoal Cavity circle -->
+        <circle cx="380" cy="90" r="70" fill="rgba(34,197,94,.1)" stroke="#22c55e" stroke-width="2" opacity="0.6"/>
+        
+        <!-- Labels -->
+        <text x="120" y="60" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">BORAX BEAD</text>
+        <text x="120" y="75" text-anchor="middle" fill="#6b7d9e" font-size="9">Blue → Cu²⁺</text>
+        <text x="120" y="90" text-anchor="middle" fill="#6b7d9e" font-size="9">Reddish Brown → Ni²⁺</text>
+        <text x="120" y="105" text-anchor="middle" fill="#6b7d9e" font-size="9">Yellow → Fe³⁺</text>
+        <text x="120" y="145" text-anchor="middle" fill="#c8d4e8" font-size="9">Metal metaborates</text>
+        
+        <text x="380" y="60" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">CHARCOAL CAVITY</text>
+        <text x="380" y="75" text-anchor="middle" fill="#6b7d9e" font-size="9">Yellow (hot) → Pb²⁺</text>
+        <text x="380" y="90" text-anchor="middle" fill="#6b7d9e" font-size="9">White + Garlic → As³⁺</text>
+        <text x="380" y="105" text-anchor="middle" fill="#6b7d9e" font-size="9">Red Metal → Cu²⁺</text>
+        <text x="380" y="145" text-anchor="middle" fill="#c8d4e8" font-size="9">Metal oxides/beads</text>
+        
+        <!-- Center overlap -->
+        <text x="250" y="85" text-anchor="middle" fill="#eef2ff" font-size="10" font-weight="700">HIGH HEAT</text>
+        <text x="250" y="100" text-anchor="middle" fill="#c8d4e8" font-size="9">Dry tests</text>
+      </svg>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;">
+      <div class="card">
+        <div class="card-title">Anion Detection Flow</div>
+        <div style="font-size:14px;line-height:1.8;color:var(--text);">
+          <strong>1. Dilute H₂SO₄ Group:</strong><br>
+          <span style="color:var(--text-dim);">Test for CO₃²⁻, S²⁻, SO₃²⁻, NO₂⁻, CH₃COO⁻</span><br><br>
+          <strong>2. Conc. H₂SO₄ Group:</strong><br>
+          <span style="color:var(--text-dim);">Test for Cl⁻, Br⁻, I⁻, NO₃⁻, C₂O₄²⁻</span><br><br>
+          <strong>3. Special Group:</strong><br>
+          <span style="color:var(--text-dim);">Test for SO₄²⁻, PO₄³⁻</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Cation Precipitation Ladder</div>
+        <div style="font-size:14px;line-height:1.8;color:var(--text);">
+          <strong>Group 0:</strong> <span style="color:var(--text-dim);">NH₄⁺ (NaOH + heat)</span><br>
+          <strong>Group I:</strong> <span style="color:var(--text-dim);">Pb²⁺ (Dilute HCl)</span><br>
+          <strong>Group II:</strong> <span style="color:var(--text-dim);">Cu²⁺, As³⁺ (H₂S acidic)</span><br>
+          <strong>Group III:</strong> <span style="color:var(--text-dim);">Fe³⁺, Al³⁺ (NH₄OH)</span><br>
+          <strong>Group IV:</strong> <span style="color:var(--text-dim);">Zn²⁺, Mn²⁺, Ni²⁺, Co²⁺ (H₂S alk.)</span><br>
+          <strong>Group V:</strong> <span style="color:var(--text-dim);">Ba²⁺, Sr²⁺, Ca²⁺ ((NH₄)₂CO₃)</span><br>
+          <strong>Group VI:</strong> <span style="color:var(--text-dim);">Mg²⁺ (Na₂HPO₄)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       QUICK SUMMARY TABLE
+  ════════════════════════════════════ -->
+  <section class="section" id="quick-summary">
+    <div class="sec-head">
+      <span class="phase-badge pref">Summary</span>
+      <h2 class="sec-title">Quick Reference — All Ions at a Glance</h2>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="st">
+        <thead>
+          <tr>
+            <th>Ion</th>
+            <th>Test/Reagent</th>
+            <th>Positive Result</th>
+            <th>Colour / Appearance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Anions -->
+          <tr>
+            <td><strong>CO₃²⁻</strong></td>
+            <td>Dilute H₂SO₄ + lime water</td>
+            <td>Ca(OH)₂ + CO₂ → CaCO₃</td>
+            <td><span class="obs o-white">Milky white</span></td>
+          </tr>
+          <tr>
+            <td><strong>S²⁻</strong></td>
+            <td>Pb-acetate paper</td>
+            <td>PbS formed</td>
+            <td><span class="obs o-black">Blackens paper</span></td>
+          </tr>
+          <tr>
+            <td><strong>SO₃²⁻</strong></td>
+            <td>Acidified K₂Cr₂O₇</td>
+            <td>Cr₂(SO₄)₃ formed</td>
+            <td><span class="obs o-green">Green colour</span></td>
+          </tr>
+          <tr>
+            <td><strong>NO₂⁻</strong></td>
+            <td>Griss-Ilosvay reagent</td>
+            <td>Azo dye formed</td>
+            <td><span class="obs o-red">Red colour</span></td>
+          </tr>
+          <tr>
+            <td><strong>CH₃COO⁻</strong></td>
+            <td>FeCl₃ (neutral)</td>
+            <td>Complex formed</td>
+            <td><span class="obs o-red">Deep red colour</span></td>
+          </tr>
+          <tr>
+            <td><strong>Cl⁻</strong></td>
+            <td>Conc. H₂SO₄ + K₂Cr₂O₇</td>
+            <td>CrO₂Cl₂ formed</td>
+            <td><span class="obs o-red">Red vapours</span></td>
+          </tr>
+          <tr>
+            <td><strong>Br⁻</strong></td>
+            <td>Cl₂ + CCl₄</td>
+            <td>Br₂ extracted</td>
+            <td><span class="obs o-orange">Orange-brown layer</span></td>
+          </tr>
+          <tr>
+            <td><strong>I⁻</strong></td>
+            <td>Cl₂ + CCl₄</td>
+            <td>I₂ extracted</td>
+            <td><span class="obs o-violet">Violet layer</span></td>
+          </tr>
+          <tr>
+            <td><strong>NO₃⁻</strong></td>
+            <td>Brown ring test (FeSO₄)</td>
+            <td>[Fe(NO)]SO₄ formed</td>
+            <td><span class="obs o-brown">Dark brown ring</span></td>
+          </tr>
+          <tr>
+            <td><strong>C₂O₄²⁻</strong></td>
+            <td>Acidified KMnO₄</td>
+            <td>MnO₂ reduced</td>
+            <td><span class="obs o-pink">Pink decolourises</span></td>
+          </tr>
+          <tr>
+            <td><strong>SO₄²⁻</strong></td>
+            <td>BaCl₂</td>
+            <td>BaSO₄ precipitated</td>
+            <td><span class="obs o-white">White ppt (insoluble)</span></td>
+          </tr>
+          <tr>
+            <td><strong>PO₄³⁻</strong></td>
+            <td>Ammonium molybdate</td>
+            <td>Ammonium phosphomolybdate</td>
+            <td><span class="obs o-canary">Canary yellow ppt</span></td>
+          </tr>
+          <!-- Cations -->
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>NH₄⁺</strong></td>
+            <td>Nessler's reagent</td>
+            <td>HgO·Hg(NH₂)I formed</td>
+            <td><span class="obs o-brown">Brown ppt</span></td>
+          </tr>
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>Pb²⁺</strong></td>
+            <td>Dilute HCl</td>
+            <td>PbCl₂ precipitated</td>
+            <td><span class="obs o-white">White ppt</span></td>
+          </tr>
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>Cu²⁺</strong></td>
+            <td>K₄[Fe(CN)₆]</td>
+            <td>Cu₂[Fe(CN)₆] formed</td>
+            <td><span class="obs o-brown">Chocolate brown ppt</span></td>
+          </tr>
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>Fe³⁺</strong></td>
+            <td>K₄[Fe(CN)₆]</td>
+            <td>Fe₄[Fe(CN)₆]₃ formed</td>
+            <td><span class="obs o-blue">Prussian blue ppt</span></td>
+          </tr>
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>Al³⁺</strong></td>
+            <td>NH₄OH (then NaOH)</td>
+            <td>Al(OH)₃ ppt then dissolves</td>
+            <td><span class="obs o-white">White gelatinous → soluble</span></td>
+          </tr>
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>Ni²⁺</strong></td>
+            <td>Dimethyl glyoxime (alk.)</td>
+            <td>Complex formed</td>
+            <td><span class="obs o-red">Bright red ppt</span></td>
+          </tr>
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>Co²⁺</strong></td>
+            <td>KNO₂ + acetic acid</td>
+            <td>K₃[Co(NO₂)₆] formed</td>
+            <td><span class="obs o-yellow">Yellow ppt</span></td>
+          </tr>
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>Ba²⁺</strong></td>
+            <td>K₂CrO₄</td>
+            <td>BaCrO₄ precipitated</td>
+            <td><span class="obs o-yellow">Yellow ppt</span></td>
+          </tr>
+          <tr style="background:rgba(91,141,240,.05);">
+            <td><strong>Mg²⁺</strong></td>
+            <td>Na₂HPO₄</td>
+            <td>Mg(NH₄)PO₄ formed</td>
+            <td><span class="obs o-white">White crystalline ppt</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       VENN DIAGRAM (Visual)
+  ════════════════════════════════════ -->
+  <section class="section" id="venn-visual">
+    <div class="sec-head">
+      <span class="phase-badge pref">Visual</span>
+      <h2 class="sec-title">Venn Diagram — Overlapping Dry Test Results</h2>
+    </div>
+    <div class="fc-wrap">
+      <svg viewBox="0 0 520 200" width="100%" height="300">
+        <!-- Borax Bead circle -->
+        <circle cx="120" cy="90" r="70" fill="rgba(91,141,240,.1)" stroke="#5b8df0" stroke-width="2" opacity="0.6"/>
+        <!-- Charcoal Cavity circle -->
+        <circle cx="380" cy="90" r="70" fill="rgba(34,197,94,.1)" stroke="#22c55e" stroke-width="2" opacity="0.6"/>
+        
+        <!-- Labels -->
+        <text x="120" y="60" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">BORAX BEAD</text>
+        <text x="120" y="75" text-anchor="middle" fill="#6b7d9e" font-size="9">Blue → Cu²⁺</text>
+        <text x="120" y="90" text-anchor="middle" fill="#6b7d9e" font-size="9">Reddish Brown → Ni²⁺</text>
+        <text x="120" y="105" text-anchor="middle" fill="#6b7d9e" font-size="9">Yellow → Fe³⁺</text>
+        <text x="120" y="145" text-anchor="middle" fill="#c8d4e8" font-size="9">Metal metaborates</text>
+        
+        <text x="380" y="60" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">CHARCOAL CAVITY</text>
+        <text x="380" y="75" text-anchor="middle" fill="#6b7d9e" font-size="9">Yellow (hot) → Pb²⁺</text>
+        <text x="380" y="90" text-anchor="middle" fill="#6b7d9e" font-size="9">White + Garlic → As³⁺</text>
+        <text x="380" y="105" text-anchor="middle" fill="#6b7d9e" font-size="9">Red Metal → Cu²⁺</text>
+        <text x="380" y="145" text-anchor="middle" fill="#c8d4e8" font-size="9">Metal oxides/beads</text>
+        
+        <!-- Center overlap -->
+        <text x="250" y="85" text-anchor="middle" fill="#eef2ff" font-size="10" font-weight="700">OVERLAP</text>
+        <text x="250" y="100" text-anchor="middle" fill="#c8d4e8" font-size="9">HIGH HEAT needed</text>
+        <text x="250" y="113" text-anchor="middle" fill="#c8d4e8" font-size="9">Solid phase analysis</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════ -->
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(220,38,38,.45);color:#fecaca;">Blood Red</div>
+        <div class="sw-info"><div class="sw-name">Blood Red Solution</div><div class="sw-ions">[Fe(SCN)]²⁺</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(234,179,8,.45);color:#fef08a;">Canary Yellow</div>
+        <div class="sw-info"><div class="sw-name">Canary Yellow ppt</div><div class="sw-ions">Phospho-molybdate</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(234,179,8,.3);color:#fde047;">Yellow ppt</div>
+        <div class="sw-info"><div class="sw-name">Yellow Precipitate</div><div class="sw-ions">PbI₂ · PbCrO₄ · BaCrO₄</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(34,197,94,.4);color:#bbf7d0;">Grassy Green</div>
+        <div class="sw-info"><div class="sw-name">Flame: Green</div><div class="sw-ions">Ba²⁺</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(239,68,68,.45);color:#fecaca;">Crimson Red</div>
+        <div class="sw-info"><div class="sw-name">Flame: Crimson</div><div class="sw-ions">Sr²⁺</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(249,115,22,.45);color:#fed7aa;">Brick Red</div>
+        <div class="sw-info"><div class="sw-name">Flame: Brick Red</div><div class="sw-ions">Ca²⁺</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(139,92,246,.4);color:#ede9fe;">Violet / Purple</div>
+        <div class="sw-info"><div class="sw-name">Violet vapours</div><div class="sw-ions">I₂ · Nitroprusside test</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(249,115,22,.35);color:#fed7aa;">Orange-Brown</div>
+        <div class="sw-info"><div class="sw-name">Orange-Brown layer</div><div class="sw-ions">Br₂ (CCl₄ layer test)</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(236,72,153,.3);color:#fce7f3;">Bright Red ppt</div>
+        <div class="sw-info"><div class="sw-name">Bright Red ppt</div><div class="sw-ions">Ni²⁺ (dimethyl glyoxime)</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(20,20,40,.95);color:#9ca3af;border-bottom:1px solid #374151;">Black ppt</div>
+        <div class="sw-info"><div class="sw-name">Black Precipitate</div><div class="sw-ions">PbS · CuS · NiS · CoS</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(209,213,219,.15);color:#f3f4f6;">White ppt</div>
+        <div class="sw-info"><div class="sw-name">White Precipitate</div><div class="sw-ions">AgCl · BaSO₄ · ZnS · CaCO₃</div></div>
+      </div>
+      <div class="swatch">
+        <div class="sw-color" style="background:rgba(180,83,9,.35);color:#fef3c7;">Chocolate Brown</div>
+        <div class="sw-info"><div class="sw-name">Chocolate Brown ppt</div><div class="sw-ions">Cu₂[Fe(CN)₆]</div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       VENN DIAGRAMS
+  ════════════════════════════════════ -->
+  <section class="section" id="venn">
+    <div class="sec-head">
+      <span class="phase-badge pref">Reference</span>
+      <h2 class="sec-title">Venn Diagrams</h2>
+    </div>
+
+    <!-- Venn 1: Group II A vs II B -->
+    <div class="venn-wrap" style="margin-bottom:20px;">
+      <p style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text-bright);margin-bottom:4px;">Group IIA vs IIB — H₂S in Acidic Medium</p>
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">Both precipitated by H₂S in acidic conditions, but differ in solubility behaviour</p>
+      <svg viewBox="0 0 500 200" width="460" height="200" xmlns="http://www.w3.org/2000/svg" font-family="'Syne', sans-serif">
+        <!-- Circle A -->
+        <circle cx="175" cy="100" r="85" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.3" stroke-opacity="0.5"/>
+        <!-- Circle B -->
+        <circle cx="325" cy="100" r="85" fill="rgba(234,179,8,0.08)" stroke="#eab308" stroke-width="1.3" stroke-opacity="0.5"/>
+        <!-- Labels A -->
+        <text x="120" y="75" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">GROUP IIA</text>
+        <text x="120" y="92" text-anchor="middle" fill="#6b7d9e" font-size="10">Cu²⁺, Pb²⁺</text>
+        <text x="118" y="116" text-anchor="middle" fill="#c8d4e8" font-size="9">Insoluble in</text>
+        <text x="118" y="130" text-anchor="middle" fill="#c8d4e8" font-size="9">(NH₄)₂S yellow</text>
+        <text x="118" y="144" text-anchor="middle" fill="#c8d4e8" font-size="9">Soluble in</text>
+        <text x="118" y="158" text-anchor="middle" fill="#c8d4e8" font-size="9">dilute HNO₃</text>
+        <!-- Labels B -->
+        <text x="382" y="75" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">GROUP IIB</text>
+        <text x="382" y="92" text-anchor="middle" fill="#6b7d9e" font-size="10">As³⁺</text>
+        <text x="382" y="116" text-anchor="middle" fill="#c8d4e8" font-size="9">Soluble in</text>
+        <text x="382" y="130" text-anchor="middle" fill="#c8d4e8" font-size="9">(NH₄)₂S yellow</text>
+        <text x="382" y="144" text-anchor="middle" fill="#c8d4e8" font-size="9">As thioarsenide</text>
+        <!-- Intersection -->
+        <text x="250" y="88" text-anchor="middle" fill="#eef2ff" font-size="10" font-weight="700">COMMON</text>
+        <text x="250" y="103" text-anchor="middle" fill="#c8d4e8" font-size="9">H₂S in</text>
+        <text x="250" y="116" text-anchor="middle" fill="#c8d4e8" font-size="9">acidic medium</text>
+        <text x="250" y="129" text-anchor="middle" fill="#c8d4e8" font-size="9">Coloured sulphides</text>
+      </svg>
+    </div>
+
+    <!-- Venn 2: Borax vs Cobalt nitrate tests -->
+    <div class="venn-wrap">
+      <p style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text-bright);margin-bottom:4px;">Borax Bead vs Cobalt Nitrate Test — Overlap of Blue Colour</p>
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">Both tests give blue colour but for different ions — important to distinguish</p>
+      <svg viewBox="0 0 500 200" width="460" height="200" xmlns="http://www.w3.org/2000/svg" font-family="'Syne', sans-serif">
+        <circle cx="175" cy="100" r="85" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.3" stroke-opacity="0.5"/>
+        <circle cx="325" cy="100" r="85" fill="rgba(34,197,94,0.08)" stroke="#22c55e" stroke-width="1.3" stroke-opacity="0.5"/>
+        <text x="120" y="72" text-anchor="middle" fill="#d8b4fe" font-size="11" font-weight="700">BORAX BEAD</text>
+        <text x="120" y="90" text-anchor="middle" fill="#6b7d9e" font-size="9">Blue → Cu²⁺</text>
+        <text x="120" y="106" text-anchor="middle" fill="#6b7d9e" font-size="9">Reddish Brown → Ni²⁺</text>
+        <text x="120" y="122" text-anchor="middle" fill="#6b7d9e" font-size="9">Yellow → Fe³⁺</text>
+        <text x="120" y="152" text-anchor="middle" fill="#c8d4e8" font-size="9">Metal metaborates</text>
+        <text x="382" y="72" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">COBALT NITRATE</text>
+        <text x="382" y="90" text-anchor="middle" fill="#6b7d9e" font-size="9">Blue → Al³⁺</text>
+        <text x="382" y="106" text-anchor="middle" fill="#6b7d9e" font-size="9">Green → Zn²⁺</text>
+        <text x="382" y="122" text-anchor="middle" fill="#6b7d9e" font-size="9">Pink → Mg²⁺</text>
+        <text x="382" y="152" text-anchor="middle" fill="#c8d4e8" font-size="9">Metal oxides</text>
+        <!-- intersection -->
+        <text x="250" y="88" text-anchor="middle" fill="#eef2ff" font-size="10" font-weight="700">Both</text>
+        <text x="250" y="104" text-anchor="middle" fill="#c8d4e8" font-size="9">Dry tests</text>
+        <text x="250" y="118" text-anchor="middle" fill="#c8d4e8" font-size="9">on charcoal</text>
+        <text x="250" y="132" text-anchor="middle" fill="#c8d4e8" font-size="9">High heat</text>
+      </svg>
+    </div>
+  </section>
+
+  <div style="height:60px;border-top:1px solid var(--border);padding-top:20px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:1px;">
+    QUALITATIVE SALT ANALYSIS · SYSTEMATIC INORGANIC CHEMISTRY
+  </div>
+
+</main>
+
+<script>
+// Active nav on scroll
+const sections = document.querySelectorAll('.section, .hero');
+const navItems = document.querySelectorAll('.nav-item');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navItems.forEach(item => {
+        item.classList.remove('active');
+        if (item.getAttribute('href') === '#' + id) {
+          item.classList.add('active');
+        }
+      });
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+
+sections.forEach(s => observer.observe(s));
+
+// Smooth scroll nav
+navItems.forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(item.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>

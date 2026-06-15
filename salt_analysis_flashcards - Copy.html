@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salt Analysis Flashcards</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c27;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --muted: #7070a0;
+      --accent: #6ee7ff;
+      --accent2: #ff6eb4;
+      --accent3: #b8ff6e;
+      --radius: 16px;
+      --card-w: 680px;
+      --card-h: 320px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* BG grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(110, 231, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 231, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    /* CONTROLS */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.danger {
+      border-color: #ff6e6e55;
+    }
+
+    .btn.danger:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    /* CATEGORY FILTER */
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .cat-btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .cat-btn:hover,
+    .cat-btn.active {
+      border-color: var(--accent3);
+      color: var(--accent3);
+      background: rgba(184, 255, 110, 0.05);
+    }
+
+    /* STATS BAR */
+    .stats {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stats span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stats .num {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* PROGRESS */
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    /* ═══════════════════ FLIP CARD ═══════════════════ */
+    .card-arena {
+      perspective: 1200px;
+      width: 100%;
+      max-width: var(--card-w);
+      height: var(--card-h);
+      margin: 0 auto 28px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* FRONT */
+    .card-front {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 0 40px rgba(110, 231, 255, 0.06), 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-front::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .card-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: var(--border);
+      padding: 4px 12px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .card-question {
+      font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .card-question sup {
+      font-size: 0.65em;
+    }
+
+    .card-question sub {
+      font-size: 0.65em;
+    }
+
+    .card-hint {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* BACK */
+    .card-back {
+      transform: rotateY(180deg);
+      border: 2px solid transparent;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .color-swatch {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.15), inset 0 0 10px rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .card-color-name {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(1.1rem, 3vw, 1.7rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 20px currentColor, 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-answer {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.5;
+      opacity: 0.92;
+      max-width: 520px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-inference {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      opacity: 0.7;
+      text-align: center;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    /* FLIP HINT */
+    .flip-prompt {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .flip-icon {
+      font-size: 1rem;
+      animation: spin 3s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+
+      0%,
+      90% {
+        transform: rotate(0deg)
+      }
+
+      100% {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* NAV */
+    .nav {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .card-counter {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      min-width: 90px;
+      text-align: center;
+    }
+
+    /* ═══════════════════ QUICK REVIEW MODE ═══════════════════ */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .quick-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .quick-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .quick-q {
+      background: var(--surface2);
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quick-q .qlabel {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.58rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .quick-a {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quick-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .quick-color-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* SEARCH */
+    .search-bar {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 20px;
+      display: block;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      padding: 10px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-bar:focus {
+      border-color: var(--accent);
+    }
+
+    .search-bar::placeholder {
+      color: var(--muted);
+    }
+
+    /* QUICK mode category heading */
+    .qr-section-head {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 20px 0 8px;
+      padding-left: 4px;
+      border-left: 3px solid var(--accent3);
+      padding-left: 10px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--accent);
+      color: #000;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 8px;
+      transition: transform 0.3s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* MODE TOGGLE indicator */
+    .mode-indicator {
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .mode-indicator span {
+      color: var(--accent2);
+      font-weight: 700;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .persist-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      padding: 6px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      user-select: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+    <header>
+      <h1>⚗ Salt Analysis Flashcards</h1>
+      <p>Qualitative analysis of inorganic salts · Colour identification</p>
+    </header>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn active" id="btnFlash" onclick="setView('flash')">Flash Cards</button>
+      <button class="btn" id="btnQuick" onclick="setView('quick')">Quick Review</button>
+      <button class="btn active" id="btnReactions" onclick="toggleReactions()">with reactions?</button>
+      <button class="btn" id="btnRandom" onclick="toggleRandom()">🔀 Random</button>
+      <button class="btn danger" id="btnReset" onclick="resetDeck()">↺ Reset</button>
+      <button class="btn" id="btnPersist" onclick="enablePersistence()" title="Pick a cards.json file once, then auto-save your session">💾 Persist</button>
+      <button class="btn" id="btnSave" onclick="saveSessionToFile()" disabled title="Save session to cards.json">Save</button>
+      <button class="btn" id="btnLoad" onclick="loadSessionFromFile()" disabled title="Load session from cards.json">Load</button>
+      <span class="persist-status" id="persistStatus">Persistence: off</span>
+    </div>
+
+    <!-- Category filter -->
+    <div class="category-bar" id="catBar"></div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <span>Total <span class="num" id="totalNum">0</span></span>
+      <span>Seen <span class="num" id="seenNum">0</span></span>
+      <span>Remaining <span class="num" id="remNum">0</span></span>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progFill" style="width:0%"></div>
+    </div>
+
+    <!-- FLASH CARD VIEW -->
+    <div id="flashView">
+      <div class="mode-indicator" id="modeInd">Mode: <span>Ordered</span></div>
+
+      <div class="card-arena" id="cardArena" onclick="flipCard()">
+        <div class="card-inner" id="cardInner">
+          <!-- FRONT -->
+          <div class="card-face card-front">
+            <div class="card-label" id="cardCategory">Category</div>
+            <div class="card-question" id="cardQuestion">Loading...</div>
+            <div class="card-hint">click card to reveal colour answer</div>
+          </div>
+          <!-- BACK -->
+          <div class="card-face card-back" id="cardBack">
+            <div class="color-swatch" id="colorSwatch"></div>
+            <div class="card-color-name" id="colorName">—</div>
+            <div class="card-answer" id="cardAnswer">—</div>
+            <div class="card-inference" id="cardInference">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-prompt">
+        <span class="flip-icon">↻</span>
+        <span id="flipPromptText">Click card or press Space to flip</span>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="prevCard()" title="Previous">←</button>
+        <span class="card-counter" id="cardCounter">1 / 103</span>
+        <button class="nav-btn" onclick="nextCard()" title="Next">→</button>
+      </div>
+    </div>
+
+    <!-- QUICK REVIEW VIEW -->
+    <div id="quickView" style="display:none">
+      <input class="search-bar" id="searchBar" placeholder="Search cards..." oninput="renderQuick()">
+      <div id="quickContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════
+    //  FULL CARD DATA
+    // ═══════════════════════════════════════════════════════
+    const cards = [
+      // ── DILUTE H₂SO₄ PRELIMINARY ──────────────────────────
+      { cat: "Dilute H₂SO₄ Prelim", q: "CO₂ gas is evolved. What does it do to lime water?", ans: "Turns lime water milky", color: "#c8c8c8", colorName: "Milky White", inf: "Inference: CO₃²⁻ (Carbonate)\nNa₂CO₃ + H₂SO₄ → Na₂SO₄ + H₂O + CO₂↑\nCa(OH)₂ + CO₂ → CaCO₃↓ (Milky) + H₂O" },
+      { cat: "Dilute H₂SO₄ Prelim", q: "H₂S gas is evolved (rotten-egg smell). What colour does it turn lead acetate paper?", ans: "Turns lead acetate paper black", color: "#111111", colorName: "Black", inf: "Inference: S²⁻ (Sulphide)\nNa₂S + H₂SO₄ → Na₂SO₄ + H₂S↑\n(CH₃COO)₂Pb + H₂S → PbS↓ (Black) + 2CH₃COOH" },
+      { cat: "Dilute H₂SO₄ Prelim", q: "SO₂ gas evolved (burning sulphur smell). What does it do to acidified K₂Cr₂O₇?", ans: "Turns acidified K₂Cr₂O₇ green", color: "#4CAF50", colorName: "Green", inf: "Inference: SO₃²⁻ (Sulphite)\nNa₂SO₃ + H₂SO₄ → Na₂SO₄ + H₂O + SO₂↑\nK₂Cr₂O₇ + H₂SO₄ + 3SO₂ → K₂SO₄ + Cr₂(SO₄)₃ (Green) + H₂O" },
+      { cat: "Dilute H₂SO₄ Prelim", q: "Brown fumes evolved on adding dilute H₂SO₄. What colour do they turn starch-KI paper?", ans: "NO₂ brown fumes turn starch-KI paper blue", color: "#795548", colorName: "Brown (fumes)", inf: "Inference: NO₂⁻ (Nitrite)\n2NaNO₂ + H₂SO₄ → Na₂SO₄ + 2HNO₂\n3HNO₂ → HNO₃ + 2NO + H₂O\n2NO + O₂ → 2NO₂ (Brown gas)" },
+      { cat: "Dilute H₂SO₄ Prelim", q: "Colourless vinegar-smelling vapours evolved with dilute H₂SO₄. What colour does it turn blue litmus?", ans: "Turns blue litmus red", color: "#F44336", colorName: "Red", inf: "Inference: CH₃COO⁻ (Acetate)\n2CH₃COONa + H₂SO₄ → Na₂SO₄ + 2CH₃COOH" },
+
+      // ── DILUTE H₂SO₄ CONFIRMATORY ─────────────────────────
+      { cat: "Dilute H₂SO₄ Confirm", q: "Sodium nitroprusside added to S²⁻ extract. What colour is produced?", ans: "Purple or violet colouration", color: "#9C27B0", colorName: "Purple / Violet", inf: "Confirms: S²⁻ (Sulphide)\nNa₂S + Na₂[Fe(CN)₅NO] → Na₄[Fe(CN)₅NOS] (Purple/Violet)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "BaCl₂ added to SO₃²⁻ solution. What precipitate forms?", ans: "White precipitate (BaSO₃)", color: "#e0e0e0", colorName: "White", inf: "Confirms: SO₃²⁻ (Sulphite)\nNa₂SO₃ + BaCl₂ → 2NaCl + BaSO₃↓ (White)\nBaSO₃ + 2HCl → BaCl₂ + H₂O + SO₂↑ (dissolves in HCl)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "SO₃²⁻ precipitate added to acidified KMnO₄. What happens to the pink colour?", ans: "Decolourises (discharges) the pink permanganate", color: "#E91E63", colorName: "Pink → Decolourised", inf: "Confirms: SO₃²⁻ (Sulphite)\n2KMnO₄ + 3H₂SO₄ + 5SO₂ + 5H₂O → K₂SO₄ + 2MnSO₄ + 5H₂SO₄ (Decolourisation)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "Starch solution + KI added to NO₂⁻ solution. What colour appears?", ans: "Blue colour", color: "#2196F3", colorName: "Blue", inf: "Confirms: NO₂⁻ (Nitrite)\n2HNO₂ + 2KI + 2CH₃COOH → 2CH₃COOK + 2H₂O + 2NO + I₂\nI₂ + Starch → Blue complex" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "Griss-Ilosvay test (sulphanilic acid + 1-naphthylamine) applied to NO₂⁻. What dye forms?", ans: "Red azo-dye", color: "#F44336", colorName: "Red", inf: "Confirms: NO₂⁻ (Nitrite)\nDiazotisation of sulphanilic acid by HNO₂, then coupling with 1-naphthylamine → Red azo-dye" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "Neutral ferric chloride added to acetate solution. What colour forms?", ans: "Deep red colour (brown-red precipitate on boiling)", color: "#B71C1C", colorName: "Deep Red", inf: "Confirms: CH₃COO⁻ (Acetate)\n6CH₃COO⁻ + 3Fe³⁺ + 2H₂O → [Fe₃(OH)₂(CH₃COO)₆]⁺ (Deep red) + 2H⁺" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "Neutral FeCl₃ with acetate — boiling the deep red solution. What forms?", ans: "Brown-red precipitate", color: "#7B3F00", colorName: "Brown-Red", inf: "Confirms: CH₃COO⁻ (Acetate)\n[Fe₃(OH)₂(CH₃COO)₆]⁺ + 4H₂O → 3[Fe(OH)₂(CH₃COO)] (Brown-red ppt) + 3CH₃COOH + H⁺" },
+
+      // ── CONC H₂SO₄ PRELIMINARY ────────────────────────────
+      { cat: "Conc H₂SO₄ Prelim", q: "HCl gas is evolved. What does it do with NH₄OH vapour?", ans: "Gives dense white fumes with NH₄OH", color: "#e0e0e0", colorName: "White", inf: "Inference: Cl⁻ (Chloride)\nNaCl + H₂SO₄ → NaHSO₄ + HCl↑\nHCl + NH₃ → NH₄Cl (White fumes)" },
+      { cat: "Conc H₂SO₄ Prelim", q: "A gas is evolved with conc H₂SO₄ and MnO₂ from bromide salt. What is the gas colour?", ans: "Reddish brown gas; solution turns red", color: "#A0522D", colorName: "Reddish Brown", inf: "Inference: Br⁻ (Bromide)\n2NaBr + 2H₂SO₄ → Br₂↑ (Brown fumes) + SO₂ + Na₂SO₄ + 2H₂O\n2NaBr + MnO₂ + 2H₂SO₄ → Na₂SO₄ + MnSO₄ + 2H₂O + Br₂↑" },
+      { cat: "Conc H₂SO₄ Prelim", q: "Violet vapours evolved with conc H₂SO₄. What do they do to starch paper?", ans: "Turn starch paper blue; violet sublimate on tube sides", color: "#7E57C2", colorName: "Violet", inf: "Inference: I⁻ (Iodide)\n2NaI + 2H₂SO₄ → Na₂SO₄ + SO₂ + 2H₂O + I₂↑ (Violet vapours)\n2NaI + MnO₂ + 2H₂SO₄ → I₂↑ + MnSO₄ + Na₂SO₄ + 2H₂O" },
+      { cat: "Conc H₂SO₄ Prelim", q: "Brown fumes evolved with conc H₂SO₄ become dense with copper turnings. What colour is the solution?", ans: "Brown fumes; solution turns blue", color: "#795548", colorName: "Brown (NO₂ fumes)", inf: "Inference: NO₃⁻ (Nitrate)\nNaNO₃ + H₂SO₄ → NaHSO₄ + HNO₃\n2NaNO₃ + 4H₂SO₄ + 3Cu → 3CuSO₄ (Blue) + Na₂SO₄ + 4H₂O + 2NO↑\n2NO + O₂ → 2NO₂ (Brown fumes)" },
+      { cat: "Conc H₂SO₄ Prelim", q: "CO + CO₂ evolved with conc H₂SO₄ from an oxalate salt. What colour does CO burn with?", ans: "CO burns with a blue flame; CO₂ turns lime water milky", color: "#2196F3", colorName: "Blue (flame)", inf: "Inference: C₂O₄²⁻ (Oxalate)\n(COONa)₂ + H₂SO₄ → Na₂SO₄ + H₂O + CO₂↑ + CO↑\nCa(OH)₂ + CO₂ → CaCO₃↓ (Milky) + H₂O" },
+
+      // ── CONC H₂SO₄ CONFIRMATORY ───────────────────────────
+      { cat: "Conc H₂SO₄ Confirm", q: "AgNO₃ added to Cl⁻ solution. What precipitate forms?", ans: "Curdy white precipitate (AgCl)", color: "#f5f1e8", colorName: "Curdy White", inf: "Confirms: Cl⁻ (Chloride)\nNaCl + AgNO₃ → NaNO₃ + AgCl↓ (White)\nAgCl + 2NH₄OH → [Ag(NH₃)₂]Cl (Soluble) + 2H₂O" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Chromyl chloride test: evolved gas passed through NaOH. What colour does the solution become?", ans: "Yellow (chromate solution)", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: Cl⁻ (Chloride)\n4NaCl + K₂Cr₂O₇ + 6H₂SO₄ → 2KHSO₄ + 2CrO₂Cl₂ (Red vapours) + 4NaHSO₄ + 3H₂O\nCrO₂Cl₂ + 4NaOH → Na₂CrO₄ (Yellow solution) + 2NaCl + 2H₂O" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Lead acetate added to the yellow NaOH solution in chromyl chloride test. What forms?", ans: "Yellow precipitate (PbCrO₄)", color: "#FFD600", colorName: "Yellow", inf: "Confirms: Cl⁻ — PbCrO₄\n(CH₃COO)₂Pb + Na₂CrO₄ → PbCrO₄↓ (Yellow) + 2CH₃COONa" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Amyl alcohol + H₂O₂ added in chromyl chloride test. What colour is the organic layer?", ans: "Blue organic layer", color: "#2196F3", colorName: "Blue", inf: "Confirms: Cl⁻ (Chloride)\nCrO₂Cl₂ + 4NaOH → Na₂CrO₄ (Yellow) + 2NaCl + 2H₂O\nNa₂CrO₄ + H₂O₂ → CrO₅ (Blue perchromate in amyl alcohol layer)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Layer test for Br⁻: chlorine water + CCl₄. What colour is the organic layer?", ans: "Orange brown organic layer", color: "#BF6D3A", colorName: "Orange Brown", inf: "Confirms: Br⁻ (Bromide)\n2NaBr + Cl₂ → 2NaCl + Br₂ (Brown colour in organic layer)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "AgNO₃ added to bromide solution. What precipitate forms?", ans: "Pale yellow precipitate (AgBr)", color: "#FFF59D", colorName: "Pale Yellow", inf: "Confirms: Br⁻ (Bromide)\nNaBr + AgNO₃ → NaNO₃ + AgBr↓ (Pale yellow)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Layer test for I⁻: chlorine water + CHCl₃. What colour is the organic layer?", ans: "Violet organic layer", color: "#7E57C2", colorName: "Violet", inf: "Confirms: I⁻ (Iodide)\n2NaI + Cl₂ → 2NaCl + I₂ (Violet colour in organic layer)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "AgNO₃ added to iodide solution. What precipitate forms?", ans: "Yellow precipitate (AgI)", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: I⁻ (Iodide)\nNaI + AgNO₃ → AgI↓ (Yellow) + NaNO₃" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Brown Ring Test for NO₃⁻. What forms at the junction of the two layers?", ans: "Dark brown ring at junction", color: "#4E342E", colorName: "Dark Brown", inf: "Confirms: NO₃⁻ (Nitrate)\n6FeSO₄ + 3H₂SO₄ + 2HNO₃ → 3Fe₂(SO₄)₃ + 4H₂O + 2NO\nFeSO₄ + NO → [Fe(NO)]SO₄ (Brown ring)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "CaCl₂ added to oxalate solution. What forms? What does it do to acidified KMnO₄?", ans: "White precipitate (CaC₂O₄); decolourises pink KMnO₄", color: "#e0e0e0", colorName: "White", inf: "Confirms: C₂O₄²⁻ (Oxalate)\nCaCl₂ + Na₂C₂O₄ → CaC₂O₄↓ (White) + 2NaCl\n2KMnO₄ + 3H₂SO₄ + 5H₂C₂O₄ → 2MnSO₄ + K₂SO₄ + 8H₂O + 10CO₂↑ (Decolourisation)" },
+
+      // ── SPECIAL GROUP ──────────────────────────────────────
+      { cat: "Special Group", q: "BaCl₂ or lead acetate added to SO₄²⁻ solution. What forms?", ans: "White precipitate (BaSO₄ or PbSO₄)", color: "#e0e0e0", colorName: "White", inf: "Confirms: SO₄²⁻ (Sulphate)\nNa₂SO₄ + BaCl₂ → BaSO₄↓ (White) + 2NaCl\nNa₂SO₄ + (CH₃COO)₂Pb → PbSO₄↓ (White) + 2CH₃COONa" },
+      { cat: "Special Group", q: "Ammonium molybdate added to PO₄³⁻ solution. What precipitate forms?", ans: "Canary yellow precipitate", color: "#FFEF00", colorName: "Canary Yellow", inf: "Confirms: PO₄³⁻ (Phosphate)\nNa₂HPO₄ + 12(NH₄)₂MoO₄ + 23HNO₃ → (NH₄)₃[P(Mo₃O₁₀)₄]↓ (Canary yellow) + 2NaNO₃ + 21NH₄NO₃ + 12H₂O" },
+
+      // ── CATION COLOUR TEST ─────────────────────────────────
+      { cat: "Cation Colour Test", q: "A solid salt is light green in colour. What cation is indicated?", ans: "Light green → Fe²⁺", color: "#69d47a", colorName: "Light Green", inf: "Fe²⁺ (Ferrous)" },
+      { cat: "Cation Colour Test", q: "A solid salt is yellow or brown in colour. What cation is likely?", ans: "Yellow / Brown → Fe³⁺", color: "#795548", colorName: "Yellow-Brown", inf: "Fe³⁺ (Ferric)" },
+      { cat: "Cation Colour Test", q: "A solid salt is blue in colour. What cation is indicated?", ans: "Blue → Cu²⁺", color: "#2196F3", colorName: "Blue", inf: "Cu²⁺ (Cupric)" },
+      { cat: "Cation Colour Test", q: "A solid salt is bright green. What cation is indicated?", ans: "Bright green → Ni²⁺", color: "#00C853", colorName: "Bright Green", inf: "Ni²⁺ (Nickel)" },
+      { cat: "Cation Colour Test", q: "A solid salt shows blue, red, violet, or pink. Which cation shows all these?", ans: "Blue / Red / Violet / Pink → Co²⁺", color: "#E91E63", colorName: "Pink / Blue / Violet", inf: "Co²⁺ (Cobalt)" },
+      { cat: "Cation Colour Test", q: "A solid salt is light pink. What cation does this indicate?", ans: "Light pink → Mn²⁺", color: "#F8BBD0", colorName: "Light Pink", inf: "Mn²⁺ (Manganous)" },
+      { cat: "Cation Colour Test", q: "A solid salt is white. What cation group is absent?", ans: "White → Cu²⁺, Fe²⁺, Ni²⁺, Co²⁺, Mn²⁺ are absent", color: "#e0e0e0", colorName: "White", inf: "Coloured cations absent" },
+
+      // ── DRY HEATING TEST ───────────────────────────────────
+      { cat: "Dry Heating Test", q: "Salt turns blue on cooling after heating. What cation is suggested?", ans: "Blue on cooling → Cu²⁺", color: "#2196F3", colorName: "Blue", inf: "Cu²⁺ (Cupric)\nCuSO₄·5H₂O → CuSO₄ (White, anhydrous) → CuO (Black) → Cu (Red)" },
+      { cat: "Dry Heating Test", q: "Salt turns white on cooling after heating. What cation is suggested?", ans: "White on cooling → Cu²⁺ (CuO reduced)", color: "#e0e0e0", colorName: "White", inf: "Cu²⁺ (Cupric)\nCuO + C → Cu (Red) + CO (in reducing flame)" },
+      { cat: "Dry Heating Test", q: "Salt turns green on cooling after heating. What cation is suggested?", ans: "Green on cooling → Fe²⁺", color: "#4CAF50", colorName: "Green", inf: "Fe²⁺ (Ferrous)" },
+      { cat: "Dry Heating Test", q: "Salt turns dirty white or yellow on cooling. What cation is indicated?", ans: "Dirty white / yellow on cooling → Fe²⁺", color: "#d4c87a", colorName: "Dirty White / Yellow", inf: "Fe²⁺ (Ferrous)" },
+      { cat: "Dry Heating Test", q: "Salt is yellow when hot but turns white when cold. What cation is this classic test for?", ans: "Yellow hot → White cold → Zn²⁺", color: "#FFEB3B", colorName: "Yellow (hot) → White", inf: "Zn²⁺ (Zinc)\nZnCO₃ → ZnO (Yellow hot, White cold) + CO₂" },
+      { cat: "Dry Heating Test", q: "Salt turns pink on cooling after heating. What cation does this indicate?", ans: "Pink on cooling → Co²⁺", color: "#E91E63", colorName: "Pink", inf: "Co²⁺ (Cobalt)" },
+      { cat: "Dry Heating Test", q: "Salt turns blue on cooling after dry heating (cobalt compound). What is the inference?", ans: "Blue on cooling (anhydrous) → Co²⁺", color: "#1565C0", colorName: "Blue (cold)", inf: "Co²⁺ (Cobalt)" },
+
+      // ── FLAME TEST ─────────────────────────────────────────
+      { cat: "Flame Test", q: "Flame test shows green flame with blue centre. What cation?", ans: "Green flame with blue centre → Cu²⁺", color: "#4CAF50", colorName: "Green (blue centre)", inf: "Cu²⁺ (Cupric)" },
+      { cat: "Flame Test", q: "Flame test gives crimson red by naked eye; purple through blue glass. What cation?", ans: "Crimson red / Purple → Sr²⁺", color: "#8E0038", colorName: "Crimson Red", inf: "Sr²⁺ (Strontium)" },
+      { cat: "Flame Test", q: "Flame test gives apple green by naked eye; bluish green through blue glass. What cation?", ans: "Apple green / Bluish green → Ba²⁺", color: "#8BC34A", colorName: "Apple Green", inf: "Ba²⁺ (Barium)" },
+      { cat: "Flame Test", q: "Flame test gives brick red by naked eye; green through blue glass. What cation?", ans: "Brick red / Green → Ca²⁺", color: "#A0522D", colorName: "Brick Red", inf: "Ca²⁺ (Calcium)" },
+      { cat: "Flame Test", q: "Flame test for Sr²⁺ — what colour is seen through blue cobalt glass?", ans: "Purple colour through blue glass", color: "#6A0DAD", colorName: "Purple", inf: "Sr²⁺ (Strontium) — blue glass" },
+      { cat: "Flame Test", q: "Flame test for Ba²⁺ — what colour is seen through blue cobalt glass?", ans: "Bluish green colour through blue glass", color: "#2E8B57", colorName: "Bluish Green", inf: "Ba²⁺ (Barium) — blue glass" },
+      { cat: "Flame Test", q: "Flame test for Ca²⁺ — what colour is seen through blue cobalt glass?", ans: "Green colour through blue glass", color: "#388E3C", colorName: "Green", inf: "Ca²⁺ (Calcium) — blue glass" },
+
+      // ── BORAX BEAD TEST ────────────────────────────────────
+      { cat: "Borax Bead Test", q: "Borax bead with Cu²⁺ in OXIDISING flame, cold. What colour?", ans: "Blue bead", color: "#2196F3", colorName: "Blue", inf: "Cu²⁺ — oxidising, cold\nCuSO₄ + B₂O₃ → Cu(BO₂)₂ (Blue-green) + SO₃" },
+      { cat: "Borax Bead Test", q: "Borax bead with Cu²⁺ in OXIDISING flame, hot. What colour?", ans: "Green bead", color: "#4CAF50", colorName: "Green", inf: "Cu²⁺ — oxidising, hot\nCuSO₄ + B₂O₃ → Cu(BO₂)₂ (Blue-green/Green hot) + SO₃" },
+      { cat: "Borax Bead Test", q: "Borax bead with Cu²⁺ in REDUCING flame, cold. What colour?", ans: "Red opaque bead", color: "#D32F2F", colorName: "Red Opaque", inf: "Cu²⁺ — reducing, cold\n2Cu(BO₂)₂ + 4NaBO₂ + 2C → 2Cu (Red/opaque) + 2Na₂B₄O₇ + 2CO" },
+      { cat: "Borax Bead Test", q: "Borax bead with Cu²⁺ in REDUCING flame, hot. What colour?", ans: "Colourless bead", color: "#333355", colorName: "Colourless", inf: "Cu²⁺ — reducing, hot\n2Cu(BO₂)₂ + 2NaBO₂ + C → 2CuBO₂ (Cuprous metaborate, colourless) + Na₂B₄O₇ + CO" },
+      { cat: "Borax Bead Test", q: "Borax bead with Ni²⁺ in OXIDISING flame, cold. What colour?", ans: "Reddish brown bead", color: "#A0522D", colorName: "Reddish Brown", inf: "Ni²⁺ — oxidising, cold" },
+      { cat: "Borax Bead Test", q: "Borax bead with Ni²⁺ in OXIDISING flame, hot. What colour?", ans: "Violet bead", color: "#7E57C2", colorName: "Violet", inf: "Ni²⁺ — oxidising, hot" },
+      { cat: "Borax Bead Test", q: "Borax bead with Ni²⁺ in REDUCING flame (cold or hot). What colour?", ans: "Grey bead", color: "#757575", colorName: "Grey", inf: "Ni²⁺ — reducing flame" },
+      { cat: "Borax Bead Test", q: "Borax bead with Mn²⁺ in OXIDISING flame (cold or hot). What colour?", ans: "Light violet bead", color: "#B39DDB", colorName: "Light Violet", inf: "Mn²⁺ — oxidising flame" },
+      { cat: "Borax Bead Test", q: "Borax bead with Mn²⁺ in REDUCING flame (cold or hot). What colour?", ans: "Colourless bead", color: "#333355", colorName: "Colourless", inf: "Mn²⁺ — reducing flame" },
+      { cat: "Borax Bead Test", q: "Borax bead with Fe³⁺ in OXIDISING flame, cold. What colour?", ans: "Yellow bead", color: "#FFEB3B", colorName: "Yellow", inf: "Fe³⁺ — oxidising, cold" },
+      { cat: "Borax Bead Test", q: "Borax bead with Fe³⁺ in OXIDISING flame, hot. What colour?", ans: "Yellowish brown bead", color: "#A1887F", colorName: "Yellowish Brown", inf: "Fe³⁺ — oxidising, hot" },
+      { cat: "Borax Bead Test", q: "Borax bead with Fe³⁺ in REDUCING flame (cold or hot). What colour?", ans: "Green bead", color: "#4CAF50", colorName: "Green", inf: "Fe³⁺ — reducing flame" },
+
+      // ── CHARCOAL CAVITY TEST ───────────────────────────────
+      { cat: "Charcoal Cavity Test", q: "Pb²⁺ salt heated in charcoal cavity. What residue colour when hot?", ans: "Yellow residue when hot (PbO)", color: "#FFEB3B", colorName: "Yellow", inf: "Pb²⁺ (Lead) — hot\nPbO appears yellow when hot" },
+      { cat: "Charcoal Cavity Test", q: "Pb²⁺ salt heated in charcoal cavity. What colour when cooled?", ans: "Grey metal on cooling", color: "#757575", colorName: "Grey", inf: "Pb²⁺ (Lead) — cold\nPbO + C → Pb (Grey metal) + CO" },
+      { cat: "Charcoal Cavity Test", q: "As³⁺ salt heated in charcoal cavity. What residue forms (with characteristic smell)?", ans: "White residue with garlic odour (As₂O₃)", color: "#e0e0e0", colorName: "White", inf: "As³⁺ (Arsenic)\n2As + 3O₂ → As₂O₃ (White, garlic odour)" },
+      { cat: "Charcoal Cavity Test", q: "Cd²⁺ salt heated in charcoal cavity. What residue colour forms?", ans: "Brown residue (CdO)", color: "#795548", colorName: "Brown", inf: "Cd²⁺ (Cadmium)\n2Cd + O₂ → 2CdO (Brown residue)" },
+      { cat: "Charcoal Cavity Test", q: "Zn²⁺ salt heated in charcoal cavity. What colour when hot?", ans: "Yellow residue when hot (ZnO)", color: "#FFEB3B", colorName: "Yellow", inf: "Zn²⁺ (Zinc) — hot\nZnSO₄ + Na₂CO₃ → ZnCO₃ + Na₂SO₄\nZnCO₃ → ZnO (Yellow when hot) + CO₂" },
+      { cat: "Charcoal Cavity Test", q: "Zn²⁺ salt heated in charcoal cavity. What colour when cold?", ans: "White residue when cold (ZnO)", color: "#e0e0e0", colorName: "White", inf: "Zn²⁺ (Zinc) — cold\nZnO is white when cold" },
+      { cat: "Charcoal Cavity Test", q: "Cu²⁺ salt heated in charcoal cavity with reducing flame. What forms?", ans: "Red metallic copper", color: "#D32F2F", colorName: "Red", inf: "Cu²⁺ (Copper)\nCuO + C → Cu (Red metallic) + CO" },
+
+      // ── COBALT NITRATE TEST ────────────────────────────────
+      { cat: "Cobalt Nitrate Test", q: "Unknown residue heated with cobalt nitrate gives green colour. What oxide is present?", ans: "Green → ZnO (Zinc oxide)", color: "#4CAF50", colorName: "Green", inf: "Zn²⁺ (Zinc)\n2Co(NO₃)₂ → 2CoO + 4NO₂ + O₂\nCoO + ZnO → CoO·ZnO (Green)" },
+      { cat: "Cobalt Nitrate Test", q: "Unknown residue heated with cobalt nitrate gives pink colour. What oxide is present?", ans: "Pink → MgO (Magnesium oxide)", color: "#E91E63", colorName: "Pink", inf: "Mg²⁺ (Magnesium)\n2Co(NO₃)₂ → 2CoO + 4NO₂ + O₂\nCoO + MgO → CoO·MgO (Pink)" },
+      { cat: "Cobalt Nitrate Test", q: "Unknown residue heated with cobalt nitrate gives blue colour. What oxide is present?", ans: "Blue → Al₂O₃ (Aluminium oxide)", color: "#2196F3", colorName: "Blue", inf: "Al³⁺ (Aluminium)\n2Co(NO₃)₂ → 2CoO + 4NO₂ + O₂\nCoO + Al₂O₃ → CoO·Al₂O₃ (Blue)" },
+
+      // ── WET TESTS: GROUP ZERO ──────────────────────────────
+      { cat: "Wet Tests: Groups", q: "NaOH added to NH₄⁺ solution and heated — gas passed over HCl. What are the fumes?", ans: "Dense white fumes (NH₄Cl) with HCl", color: "#e0e0e0", colorName: "White", inf: "Group Zero: NH₄⁺\n(NH₄)₂SO₄ + 2NaOH → Na₂SO₄ + 2NH₃↑ + 2H₂O\nNH₃ + HCl → NH₄Cl (White fumes)" },
+      { cat: "Wet Tests: Groups", q: "Nessler's reagent added to NH₄⁺ solution. What precipitate forms?", ans: "Brown precipitate", color: "#795548", colorName: "Brown", inf: "Confirms: NH₄⁺ (Ammonium)\n2K₂HgI₄ + NH₃ + 3KOH → HgO·Hg(NH₂)I↓ (Brown) + 7KI + 2H₂O" },
+
+      // ── WET TESTS: GROUP I ─────────────────────────────────
+      { cat: "Wet Tests: Groups", q: "HCl added to Pb²⁺ solution (Group I precipitation). What precipitate forms?", ans: "White lead chloride precipitate (PbCl₂)", color: "#e0e0e0", colorName: "White", inf: "Group I: Pb²⁺\nPb²⁺ + 2Cl⁻ → PbCl₂↓ (White)" },
+      { cat: "Wet Tests: Groups", q: "KI added to Pb²⁺ confirmatory test. What precipitate forms?", ans: "Yellow precipitate (PbI₂)", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: Pb²⁺\nPbCl₂ + 2KI → PbI₂↓ (Yellow) + 2KCl" },
+      { cat: "Wet Tests: Groups", q: "K₂CrO₄ added to Pb²⁺ solution. What precipitate forms?", ans: "Yellow precipitate (PbCrO₄)", color: "#FFD600", colorName: "Yellow", inf: "Confirms: Pb²⁺\nPbCl₂ + K₂CrO₄ → PbCrO₄↓ (Yellow) + 2KCl\nPbCrO₄ + 4NaOH → Na₂[Pb(OH)₄] (Soluble) + Na₂CrO₄" },
+      { cat: "Wet Tests: Groups", q: "Alcohol + H₂SO₄ added to Pb²⁺ solution. What precipitate forms?", ans: "White precipitate (PbSO₄)", color: "#e0e0e0", colorName: "White", inf: "Confirms: Pb²⁺\nPbCl₂ + H₂SO₄ → PbSO₄↓ (White) + 2HCl" },
+
+      // ── WET TESTS: GROUP IIA ───────────────────────────────
+      { cat: "Wet Tests: Groups", q: "H₂S gas passed into Group IIA (Pb²⁺, Cu²⁺) in acidic medium. What precipitates form?", ans: "Black sulphide precipitates (PbS, CuS)", color: "#111111", colorName: "Black", inf: "Group IIA: Pb²⁺, Cu²⁺\nPb²⁺ + H₂S → PbS↓ (Black) + 2H⁺\nCu²⁺ + H₂S → CuS↓ (Black) + 2H⁺" },
+      { cat: "Wet Tests: Groups", q: "HNO₃ dissolves Group IIA precipitate containing Cu²⁺. What colour is the solution?", ans: "Solution turns blue", color: "#2196F3", colorName: "Blue", inf: "Cu²⁺ in HNO₃\n3CuS + 8HNO₃ → 3Cu(NO₃)₂ + 2NO + 4H₂O + 3S" },
+      { cat: "Wet Tests: Groups", q: "Excess NH₄OH added to Cu²⁺ solution. What colour complex forms?", ans: "Deep blue solution (tetraamine copper complex)", color: "#0D47A1", colorName: "Deep Blue", inf: "Confirms: Cu²⁺ (Copper)\nCu(OH)₂·CuSO₄ + 8NH₃ → 2[Cu(NH₃)₄]SO₄ (Deep blue) + 2OH⁻ + SO₄²⁻" },
+      { cat: "Wet Tests: Groups", q: "Potassium ferrocyanide added to Cu²⁺ solution. What precipitate forms?", ans: "Chocolate brown precipitate", color: "#3E2723", colorName: "Chocolate Brown", inf: "Confirms: Cu²⁺ (Copper)\n2CuSO₄ + K₄[Fe(CN)₆] → Cu₂[Fe(CN)₆]↓ (Chocolate brown) + 2K₂SO₄" },
+
+      // ── WET TESTS: GROUP IIB ───────────────────────────────
+      { cat: "Wet Tests: Groups", q: "H₂S passed into As³⁺ alkaline solution (Group IIB). What precipitate forms?", ans: "Yellow sulphide precipitate (As₂S₃)", color: "#FFEB3B", colorName: "Yellow", inf: "Group IIB: As³⁺\n2As³⁺ + 3H₂S → As₂S₃↓ (Yellow) + 6H⁺" },
+      { cat: "Wet Tests: Groups", q: "As³⁺ re-precipitated confirmatory test. What yellow compound forms?", ans: "Yellow As₂S₅ precipitate", color: "#FFD600", colorName: "Yellow", inf: "Confirms: As³⁺\nAs₂S₃ + 3(NH₄)₂S₂ → 2(NH₄)₃AsS₄ + S (Soluble)\n2(NH₄)₃AsS₄ + 6HCl → As₂S₅↓ (Yellow) + 3H₂S + 6NH₄Cl" },
+      { cat: "Wet Tests: Groups", q: "Ammonium molybdate added to As³⁺ filtrate. What precipitate forms?", ans: "Canary yellow precipitate", color: "#FFEF00", colorName: "Canary Yellow", inf: "Confirms: As³⁺ (Arsenic)\nH₃AsO₄ + 12(NH₄)₂MoO₄ + 23HNO₃ → (NH₄)₃[As(Mo₃O₁₀)₄]↓ (Canary yellow) + 21NH₄NO₃ + 12H₂O" },
+
+      // ── WET TESTS: GROUP III ───────────────────────────────
+      { cat: "Wet Tests: Groups", q: "NH₄OH added to Fe³⁺ solution (Group III). What precipitate forms?", ans: "Brown hydroxide precipitate (Fe(OH)₃)", color: "#795548", colorName: "Brown", inf: "Group III: Fe³⁺\nFe³⁺ + 3NH₄OH → Fe(OH)₃↓ (Brown) + 3NH₄⁺" },
+      { cat: "Wet Tests: Groups", q: "Potassium ferrocyanide added to Fe³⁺ solution. What precipitate forms?", ans: "Prussian blue precipitate", color: "#003366", colorName: "Prussian Blue", inf: "Confirms: Fe³⁺ (Ferric)\n4FeCl₃ + 3K₄[Fe(CN)₆] → Fe₄[Fe(CN)₆]₃↓ (Prussian blue) + 12KCl" },
+      { cat: "Wet Tests: Groups", q: "Potassium thiocyanate (KSCN) added to Fe³⁺ solution. What colour forms?", ans: "Blood red colouration", color: "#8B0000", colorName: "Blood Red", inf: "Confirms: Fe³⁺ (Ferric)\nFe³⁺ + SCN⁻ → [Fe(SCN)]²⁺ (Blood red)" },
+      { cat: "Wet Tests: Groups", q: "NH₄OH added to Al³⁺ solution (Group III). What precipitate forms?", ans: "White gelatinous precipitate (Al(OH)₃)", color: "#ddd9cc", colorName: "White Gelatinous", inf: "Group III: Al³⁺\nAlCl₃ + 3NaOH → Al(OH)₃↓ (White gelatinous) + 3NaCl\nAl(OH)₃ + NaOH → NaAlO₂ (Soluble) + 2H₂O" },
+      { cat: "Wet Tests: Groups", q: "Lake Test for Al³⁺ (aluminium lake with litmus). What is observed?", ans: "Blue floating mass in colourless solution", color: "#2196F3", colorName: "Blue (floating mass)", inf: "Confirms: Al³⁺ (Aluminium)\nAl(OH)₃ adsorbs litmus dye → Blue aluminium lake (floating mass)" },
+
+      // ── WET TESTS: GROUP IV ────────────────────────────────
+      { cat: "Wet Tests: Groups", q: "H₂S passed into Zn²⁺ solution (Group IV). What precipitate forms?", ans: "White sulphide precipitate (ZnS)", color: "#e0e0e0", colorName: "White", inf: "Group IV: Zn²⁺\nZn²⁺ + H₂S → ZnS↓ (White) + 2H⁺" },
+      { cat: "Wet Tests: Groups", q: "NaOH added to Zn²⁺ solution. What precipitate forms?", ans: "White precipitate (Zn(OH)₂)", color: "#e0e0e0", colorName: "White", inf: "Confirms: Zn²⁺ (Zinc)\nZnCl₂ + 2NaOH → Zn(OH)₂↓ (White) + 2NaCl\nZn(OH)₂ + excess NaOH → Na₂ZnO₂ (Soluble) + 2H₂O" },
+      { cat: "Wet Tests: Groups", q: "Potassium ferrocyanide added to Zn²⁺ solution. What precipitate forms?", ans: "Bluish white precipitate", color: "#9ecfe8", colorName: "Bluish White", inf: "Confirms: Zn²⁺ (Zinc)\n2ZnCl₂ + K₄[Fe(CN)₆] → Zn₂[Fe(CN)₆]↓ (White/Bluish white) + 4KCl" },
+      { cat: "Wet Tests: Groups", q: "H₂S passed into Mn²⁺ solution (Group IV). What precipitate forms?", ans: "Flesh coloured sulphide (MnS)", color: "#dca080", colorName: "Flesh Coloured", inf: "Group IV: Mn²⁺\nMn²⁺ + H₂S → MnS↓ (Flesh coloured) + 2H⁺" },
+      { cat: "Wet Tests: Groups", q: "NaOH added to Mn²⁺ — what happens to the initial precipitate?", ans: "White precipitate turns brown (oxidation)", color: "#795548", colorName: "White → Brown", inf: "Confirms: Mn²⁺ (Manganous)\nMn²⁺ + 2OH⁻ → Mn(OH)₂↓ (White)\nMn(OH)₂ + [O] → MnO(OH)₂ (Brown)" },
+      { cat: "Wet Tests: Groups", q: "H₂S passed into Ni²⁺ solution (Group IV). What precipitate forms?", ans: "Black sulphide precipitate (NiS)", color: "#111111", colorName: "Black", inf: "Group IV: Ni²⁺\nNi²⁺ + H₂S → NiS↓ (Black) + 2H⁺" },
+      { cat: "Wet Tests: Groups", q: "Dimethyl glyoxime added to Ni²⁺ solution. What precipitate forms?", ans: "Bright red precipitate (Ni-DMG complex)", color: "#F44336", colorName: "Bright Red", inf: "Confirms: Ni²⁺ (Nickel)\nNi²⁺ + 2DMG (in NH₄OH) → Ni(DMG)₂↓ (Bright red chelate complex)" },
+      { cat: "Wet Tests: Groups", q: "H₂S passed into Co²⁺ solution (Group IV). What precipitate forms?", ans: "Black sulphide precipitate (CoS)", color: "#111111", colorName: "Black", inf: "Group IV: Co²⁺\nCo²⁺ + H₂S → CoS↓ (Black) + 2H⁺" },
+      { cat: "Wet Tests: Groups", q: "Potassium nitrite added to Co²⁺ solution. What precipitate forms?", ans: "Yellow precipitate (K₃[Co(NO₂)₆])", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: Co²⁺ (Cobalt)\nCoCl₂ + 7KNO₂ + 2CH₃COOH → K₃[Co(NO₂)₆]↓ (Yellow) + 2KCl + 2CH₃COOK + NO + H₂O" },
+
+      // ── WET TESTS: GROUP V ─────────────────────────────────
+      { cat: "Wet Tests: Groups", q: "Ammonium carbonate added to Ba²⁺, Sr²⁺, Ca²⁺ (Group V). What precipitates form?", ans: "White carbonate precipitates (BaCO₃, SrCO₃, CaCO₃)", color: "#e0e0e0", colorName: "White", inf: "Group V: Ba²⁺, Sr²⁺, Ca²⁺\nBa²⁺ + CO₃²⁻ → BaCO₃↓ (White)\nSr²⁺ + CO₃²⁻ → SrCO₃↓ (White)\nCa²⁺ + CO₃²⁻ → CaCO₃↓ (White)" },
+      { cat: "Wet Tests: Groups", q: "K₂CrO₄ added to Ba²⁺ solution. What precipitate forms?", ans: "Yellow precipitate (BaCrO₄)", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: Ba²⁺ (Barium)\n(CH₃COO)₂Ba + K₂CrO₄ → BaCrO₄↓ (Yellow) + 2CH₃COOK" },
+      { cat: "Wet Tests: Groups", q: "Flame test for Ba²⁺. What colour is the flame?", ans: "Grassy green flame", color: "#2E7D32", colorName: "Grassy Green", inf: "Confirms: Ba²⁺ (Barium)" },
+      { cat: "Wet Tests: Groups", q: "(NH₄)₂SO₄ added to Sr²⁺ solution. What precipitate forms?", ans: "White precipitate (SrSO₄)", color: "#e0e0e0", colorName: "White", inf: "Confirms: Sr²⁺ (Strontium)\n(CH₃COO)₂Sr + (NH₄)₂SO₄ → SrSO₄↓ (White) + 2CH₃COONH₄" },
+      { cat: "Wet Tests: Groups", q: "Flame test for Sr²⁺. What colour is the flame?", ans: "Crimson red flame", color: "#8E0038", colorName: "Crimson Red", inf: "Confirms: Sr²⁺ (Strontium)" },
+      { cat: "Wet Tests: Groups", q: "Ammonium oxalate added to Ca²⁺ solution. What precipitate forms?", ans: "White precipitate (CaC₂O₄)", color: "#e0e0e0", colorName: "White", inf: "Confirms: Ca²⁺ (Calcium)\n(CH₃COO)₂Ca + (NH₄)₂C₂O₄ → (COO)₂Ca↓ (White) + 2CH₃COONH₄" },
+      { cat: "Wet Tests: Groups", q: "Flame test for Ca²⁺. What colour is the flame?", ans: "Brick red flame", color: "#A0522D", colorName: "Brick Red", inf: "Confirms: Ca²⁺ (Calcium)" },
+
+      // ── WET TESTS: GROUP VI ────────────────────────────────
+      { cat: "Wet Tests: Groups", q: "Disodium hydrogen phosphate added to Mg²⁺ solution (Group VI). What precipitate forms?", ans: "White crystalline precipitate (MgNH₄PO₄)", color: "#e0e0e0", colorName: "White Crystalline", inf: "Group VI / Confirms: Mg²⁺\nMg²⁺ + Na₂HPO₄ → Mg(NH₄)PO₄↓ (White crystalline) + NH₄OH + 2Na⁺ + H₂O" },
+    ];
+
+
+const cards2 = [
+      // ── DILUTE H₂SO₄ PRELIMINARY ──────────────────────────
+      { cat: "Dilute H₂SO₄ Prelim", q: "CO₂ gas is evolved. What does it do to lime water?", ans: "Turns lime water milky", color: "#c8c8c8", colorName: "Milky White", inf: "Inference: CO₃²⁻ (Carbonate)" },
+      { cat: "Dilute H₂SO₄ Prelim", q: "H₂S gas is evolved (rotten-egg smell). What colour does it turn lead acetate paper?", ans: "Turns lead acetate paper black", color: "#111111", colorName: "Black", inf: "Inference: S²⁻ (Sulphide)" },
+      { cat: "Dilute H₂SO₄ Prelim", q: "SO₂ gas evolved (burning sulphur smell). What does it do to acidified K₂Cr₂O₇?", ans: "Turns acidified K₂Cr₂O₇ green", color: "#4CAF50", colorName: "Green", inf: "Inference: SO₃²⁻ (Sulphite)" },
+      { cat: "Dilute H₂SO₄ Prelim", q: "Brown fumes evolved on adding dilute H₂SO₄. What colour do they turn starch-KI paper?", ans: "NO₂ brown fumes turn starch-KI paper blue", color: "#795548", colorName: "Brown (fumes)", inf: "Inference: NO₂⁻ (Nitrite)" },
+      { cat: "Dilute H₂SO₄ Prelim", q: "Colourless vinegar-smelling vapours evolved with dilute H₂SO₄. What colour does it turn blue litmus?", ans: "Turns blue litmus red", color: "#F44336", colorName: "Red", inf: "Inference: CH₃COO⁻ (Acetate)" },
+
+      // ── DILUTE H₂SO₄ CONFIRMATORY ─────────────────────────
+      { cat: "Dilute H₂SO₄ Confirm", q: "Sodium nitroprusside added to S²⁻ extract. What colour is produced?", ans: "Purple or violet colouration", color: "#9C27B0", colorName: "Purple / Violet", inf: "Confirms: S²⁻ (Sulphide)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "BaCl₂ added to SO₃²⁻ solution. What precipitate forms?", ans: "White precipitate (BaSO₃)", color: "#e0e0e0", colorName: "White", inf: "Confirms: SO₃²⁻ (Sulphite)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "SO₃²⁻ precipitate added to acidified KMnO₄. What happens to the pink colour?", ans: "Decolourises (discharges) the pink permanganate", color: "#E91E63", colorName: "Pink → Decolourised", inf: "Confirms: SO₃²⁻ (Sulphite)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "Starch solution + KI added to NO₂⁻ solution. What colour appears?", ans: "Blue colour", color: "#2196F3", colorName: "Blue", inf: "Confirms: NO₂⁻ (Nitrite)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "Griss-Ilosvay test (sulphanilic acid + 1-naphthylamine) applied to NO₂⁻. What dye forms?", ans: "Red azo-dye", color: "#F44336", colorName: "Red", inf: "Confirms: NO₂⁻ (Nitrite)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "Neutral ferric chloride added to acetate solution. What colour forms?", ans: "Deep red colour (brown-red precipitate on boiling)", color: "#B71C1C", colorName: "Deep Red", inf: "Confirms: CH₃COO⁻ (Acetate)" },
+      { cat: "Dilute H₂SO₄ Confirm", q: "Neutral FeCl₃ with acetate — boiling the deep red solution. What forms?", ans: "Brown-red precipitate", color: "#7B3F00", colorName: "Brown-Red", inf: "Confirms: CH₃COO⁻ (Acetate)" },
+
+      // ── CONC H₂SO₄ PRELIMINARY ────────────────────────────
+      { cat: "Conc H₂SO₄ Prelim", q: "HCl gas is evolved. What does it do with NH₄OH vapour?", ans: "Gives dense white fumes with NH₄OH", color: "#e0e0e0", colorName: "White", inf: "Inference: Cl⁻ (Chloride)" },
+      { cat: "Conc H₂SO₄ Prelim", q: "A gas is evolved with conc H₂SO₄ and MnO₂ from bromide salt. What is the gas colour?", ans: "Reddish brown gas; solution turns red", color: "#A0522D", colorName: "Reddish Brown", inf: "Inference: Br⁻ (Bromide)" },
+      { cat: "Conc H₂SO₄ Prelim", q: "Violet vapours evolved with conc H₂SO₄. What do they do to starch paper?", ans: "Turn starch paper blue; violet sublimate on tube sides", color: "#7E57C2", colorName: "Violet", inf: "Inference: I⁻ (Iodide)" },
+      { cat: "Conc H₂SO₄ Prelim", q: "Brown fumes evolved with conc H₂SO₄ become dense with copper turnings. What colour is the solution?", ans: "Brown fumes; solution turns blue", color: "#795548", colorName: "Brown (NO₂ fumes)", inf: "Inference: NO₃⁻ (Nitrate)" },
+      { cat: "Conc H₂SO₄ Prelim", q: "CO + CO₂ evolved with conc H₂SO₄ from an oxalate salt. What colour does CO burn with?", ans: "CO burns with a blue flame; CO₂ turns lime water milky", color: "#2196F3", colorName: "Blue (flame)", inf: "Inference: C₂O₄²⁻ (Oxalate)" },
+
+      // ── CONC H₂SO₄ CONFIRMATORY ───────────────────────────
+      { cat: "Conc H₂SO₄ Confirm", q: "AgNO₃ added to Cl⁻ solution. What precipitate forms?", ans: "Curdy white precipitate (AgCl)", color: "#f5f1e8", colorName: "Curdy White", inf: "Confirms: Cl⁻ (Chloride)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Chromyl chloride test: evolved gas passed through NaOH. What colour does the solution become?", ans: "Yellow (chromate solution)", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: Cl⁻ (Chloride)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Lead acetate added to the yellow NaOH solution in chromyl chloride test. What forms?", ans: "Yellow precipitate (PbCrO₄)", color: "#FFD600", colorName: "Yellow", inf: "Confirms: Cl⁻ — PbCrO₄" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Amyl alcohol + H₂O₂ added in chromyl chloride test. What colour is the organic layer?", ans: "Blue organic layer", color: "#2196F3", colorName: "Blue", inf: "Confirms: Cl⁻ (Chloride)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Layer test for Br⁻: chlorine water + CCl₄. What colour is the organic layer?", ans: "Orange brown organic layer", color: "#BF6D3A", colorName: "Orange Brown", inf: "Confirms: Br⁻ (Bromide)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "AgNO₃ added to bromide solution. What precipitate forms?", ans: "Pale yellow precipitate (AgBr)", color: "#FFF59D", colorName: "Pale Yellow", inf: "Confirms: Br⁻ (Bromide)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Layer test for I⁻: chlorine water + CHCl₃. What colour is the organic layer?", ans: "Violet organic layer", color: "#7E57C2", colorName: "Violet", inf: "Confirms: I⁻ (Iodide)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "AgNO₃ added to iodide solution. What precipitate forms?", ans: "Yellow precipitate (AgI)", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: I⁻ (Iodide)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "Brown Ring Test for NO₃⁻. What forms at the junction of the two layers?", ans: "Dark brown ring at junction", color: "#4E342E", colorName: "Dark Brown", inf: "Confirms: NO₃⁻ (Nitrate)" },
+      { cat: "Conc H₂SO₄ Confirm", q: "CaCl₂ added to oxalate solution. What forms? What does it do to acidified KMnO₄?", ans: "White precipitate (CaC₂O₄); decolourises pink KMnO₄", color: "#e0e0e0", colorName: "White", inf: "Confirms: C₂O₄²⁻ (Oxalate)" },
+
+      // ── SPECIAL GROUP ──────────────────────────────────────
+      { cat: "Special Group", q: "BaCl₂ or lead acetate added to SO₄²⁻ solution. What forms?", ans: "White precipitate (BaSO₄ or PbSO₄)", color: "#e0e0e0", colorName: "White", inf: "Confirms: SO₄²⁻ (Sulphate)" },
+      { cat: "Special Group", q: "Ammonium molybdate added to PO₄³⁻ solution. What precipitate forms?", ans: "Canary yellow precipitate", color: "#FFEF00", colorName: "Canary Yellow", inf: "Confirms: PO₄³⁻ (Phosphate)" },
+
+      // ── CATION COLOUR TEST ─────────────────────────────────
+      { cat: "Cation Colour Test", q: "A solid salt is light green in colour. What cation is indicated?", ans: "Light green → Fe²⁺", color: "#69d47a", colorName: "Light Green", inf: "Fe²⁺ (Ferrous)" },
+      { cat: "Cation Colour Test", q: "A solid salt is yellow or brown in colour. What cation is likely?", ans: "Yellow / Brown → Fe³⁺", color: "#795548", colorName: "Yellow-Brown", inf: "Fe³⁺ (Ferric)" },
+      { cat: "Cation Colour Test", q: "A solid salt is blue in colour. What cation is indicated?", ans: "Blue → Cu²⁺", color: "#2196F3", colorName: "Blue", inf: "Cu²⁺ (Cupric)" },
+      { cat: "Cation Colour Test", q: "A solid salt is bright green. What cation is indicated?", ans: "Bright green → Ni²⁺", color: "#00C853", colorName: "Bright Green", inf: "Ni²⁺ (Nickel)" },
+      { cat: "Cation Colour Test", q: "A solid salt shows blue, red, violet, or pink. Which cation shows all these?", ans: "Blue / Red / Violet / Pink → Co²⁺", color: "#E91E63", colorName: "Pink / Blue / Violet", inf: "Co²⁺ (Cobalt)" },
+      { cat: "Cation Colour Test", q: "A solid salt is light pink. What cation does this indicate?", ans: "Light pink → Mn²⁺", color: "#F8BBD0", colorName: "Light Pink", inf: "Mn²⁺ (Manganous)" },
+      { cat: "Cation Colour Test", q: "A solid salt is white. What cation group is absent?", ans: "White → Cu²⁺, Fe²⁺, Ni²⁺, Co²⁺, Mn²⁺ are absent", color: "#e0e0e0", colorName: "White", inf: "Coloured cations absent" },
+
+      // ── DRY HEATING TEST ───────────────────────────────────
+      { cat: "Dry Heating Test", q: "Salt turns blue on cooling after heating. What cation is suggested?", ans: "Blue on cooling → Cu²⁺", color: "#2196F3", colorName: "Blue", inf: "Cu²⁺ (Cupric)" },
+      { cat: "Dry Heating Test", q: "Salt turns white on cooling after heating. What cation is suggested?", ans: "White on cooling → Cu²⁺ (CuO reduced)", color: "#e0e0e0", colorName: "White", inf: "Cu²⁺ (Cupric)" },
+      { cat: "Dry Heating Test", q: "Salt turns green on cooling after heating. What cation is suggested?", ans: "Green on cooling → Fe²⁺", color: "#4CAF50", colorName: "Green", inf: "Fe²⁺ (Ferrous)" },
+      { cat: "Dry Heating Test", q: "Salt turns dirty white or yellow on cooling. What cation is indicated?", ans: "Dirty white / yellow on cooling → Fe²⁺", color: "#d4c87a", colorName: "Dirty White / Yellow", inf: "Fe²⁺ (Ferrous)" },
+      { cat: "Dry Heating Test", q: "Salt is yellow when hot but turns white when cold. What cation is this classic test for?", ans: "Yellow hot → White cold → Zn²⁺", color: "#FFEB3B", colorName: "Yellow (hot) → White", inf: "Zn²⁺ (Zinc)" },
+      { cat: "Dry Heating Test", q: "Salt turns pink on cooling after heating. What cation does this indicate?", ans: "Pink on cooling → Co²⁺", color: "#E91E63", colorName: "Pink", inf: "Co²⁺ (Cobalt)" },
+      { cat: "Dry Heating Test", q: "Salt turns blue on cooling after dry heating (cobalt compound). What is the inference?", ans: "Blue on cooling (anhydrous) → Co²⁺", color: "#1565C0", colorName: "Blue (cold)", inf: "Co²⁺ (Cobalt)" },
+
+      // ── FLAME TEST ─────────────────────────────────────────
+      { cat: "Flame Test", q: "Flame test shows green flame with blue centre. What cation?", ans: "Green flame with blue centre → Cu²⁺", color: "#4CAF50", colorName: "Green (blue centre)", inf: "Cu²⁺ (Cupric)" },
+      { cat: "Flame Test", q: "Flame test gives crimson red by naked eye; purple through blue glass. What cation?", ans: "Crimson red / Purple → Sr²⁺", color: "#8E0038", colorName: "Crimson Red", inf: "Sr²⁺ (Strontium)" },
+      { cat: "Flame Test", q: "Flame test gives apple green by naked eye; bluish green through blue glass. What cation?", ans: "Apple green / Bluish green → Ba²⁺", color: "#8BC34A", colorName: "Apple Green", inf: "Ba²⁺ (Barium)" },
+      { cat: "Flame Test", q: "Flame test gives brick red by naked eye; green through blue glass. What cation?", ans: "Brick red / Green → Ca²⁺", color: "#A0522D", colorName: "Brick Red", inf: "Ca²⁺ (Calcium)" },
+      { cat: "Flame Test", q: "Flame test for Sr²⁺ — what colour is seen through blue cobalt glass?", ans: "Purple colour through blue glass", color: "#6A0DAD", colorName: "Purple", inf: "Sr²⁺ (Strontium) — blue glass" },
+      { cat: "Flame Test", q: "Flame test for Ba²⁺ — what colour is seen through blue cobalt glass?", ans: "Bluish green colour through blue glass", color: "#2E8B57", colorName: "Bluish Green", inf: "Ba²⁺ (Barium) — blue glass" },
+      { cat: "Flame Test", q: "Flame test for Ca²⁺ — what colour is seen through blue cobalt glass?", ans: "Green colour through blue glass", color: "#388E3C", colorName: "Green", inf: "Ca²⁺ (Calcium) — blue glass" },
+
+      // ── BORAX BEAD TEST ────────────────────────────────────
+      { cat: "Borax Bead Test", q: "Borax bead with Cu²⁺ in OXIDISING flame, cold. What colour?", ans: "Blue bead", color: "#2196F3", colorName: "Blue", inf: "Cu²⁺ — oxidising, cold" },
+      { cat: "Borax Bead Test", q: "Borax bead with Cu²⁺ in OXIDISING flame, hot. What colour?", ans: "Green bead", color: "#4CAF50", colorName: "Green", inf: "Cu²⁺ — oxidising, hot" },
+      { cat: "Borax Bead Test", q: "Borax bead with Cu²⁺ in REDUCING flame, cold. What colour?", ans: "Red opaque bead", color: "#D32F2F", colorName: "Red Opaque", inf: "Cu²⁺ — reducing, cold" },
+      { cat: "Borax Bead Test", q: "Borax bead with Cu²⁺ in REDUCING flame, hot. What colour?", ans: "Colourless bead", color: "#333355", colorName: "Colourless", inf: "Cu²⁺ — reducing, hot" },
+      { cat: "Borax Bead Test", q: "Borax bead with Ni²⁺ in OXIDISING flame, cold. What colour?", ans: "Reddish brown bead", color: "#A0522D", colorName: "Reddish Brown", inf: "Ni²⁺ — oxidising, cold" },
+      { cat: "Borax Bead Test", q: "Borax bead with Ni²⁺ in OXIDISING flame, hot. What colour?", ans: "Violet bead", color: "#7E57C2", colorName: "Violet", inf: "Ni²⁺ — oxidising, hot" },
+      { cat: "Borax Bead Test", q: "Borax bead with Ni²⁺ in REDUCING flame (cold or hot). What colour?", ans: "Grey bead", color: "#757575", colorName: "Grey", inf: "Ni²⁺ — reducing flame" },
+      { cat: "Borax Bead Test", q: "Borax bead with Mn²⁺ in OXIDISING flame (cold or hot). What colour?", ans: "Light violet bead", color: "#B39DDB", colorName: "Light Violet", inf: "Mn²⁺ — oxidising flame" },
+      { cat: "Borax Bead Test", q: "Borax bead with Mn²⁺ in REDUCING flame (cold or hot). What colour?", ans: "Colourless bead", color: "#333355", colorName: "Colourless", inf: "Mn²⁺ — reducing flame" },
+      { cat: "Borax Bead Test", q: "Borax bead with Fe³⁺ in OXIDISING flame, cold. What colour?", ans: "Yellow bead", color: "#FFEB3B", colorName: "Yellow", inf: "Fe³⁺ — oxidising, cold" },
+      { cat: "Borax Bead Test", q: "Borax bead with Fe³⁺ in OXIDISING flame, hot. What colour?", ans: "Yellowish brown bead", color: "#A1887F", colorName: "Yellowish Brown", inf: "Fe³⁺ — oxidising, hot" },
+      { cat: "Borax Bead Test", q: "Borax bead with Fe³⁺ in REDUCING flame (cold or hot). What colour?", ans: "Green bead", color: "#4CAF50", colorName: "Green", inf: "Fe³⁺ — reducing flame" },
+
+      // ── CHARCOAL CAVITY TEST ───────────────────────────────
+      { cat: "Charcoal Cavity Test", q: "Pb²⁺ salt heated in charcoal cavity. What residue colour when hot?", ans: "Yellow residue when hot (PbO)", color: "#FFEB3B", colorName: "Yellow", inf: "Pb²⁺ (Lead) — hot" },
+      { cat: "Charcoal Cavity Test", q: "Pb²⁺ salt heated in charcoal cavity. What colour when cooled?", ans: "Grey metal on cooling", color: "#757575", colorName: "Grey", inf: "Pb²⁺ (Lead) — cold" },
+      { cat: "Charcoal Cavity Test", q: "As³⁺ salt heated in charcoal cavity. What residue forms (with characteristic smell)?", ans: "White residue with garlic odour (As₂O₃)", color: "#e0e0e0", colorName: "White", inf: "As³⁺ (Arsenic)" },
+      { cat: "Charcoal Cavity Test", q: "Cd²⁺ salt heated in charcoal cavity. What residue colour forms?", ans: "Brown residue (CdO)", color: "#795548", colorName: "Brown", inf: "Cd²⁺ (Cadmium)" },
+      { cat: "Charcoal Cavity Test", q: "Zn²⁺ salt heated in charcoal cavity. What colour when hot?", ans: "Yellow residue when hot (ZnO)", color: "#FFEB3B", colorName: "Yellow", inf: "Zn²⁺ (Zinc) — hot" },
+      { cat: "Charcoal Cavity Test", q: "Zn²⁺ salt heated in charcoal cavity. What colour when cold?", ans: "White residue when cold (ZnO)", color: "#e0e0e0", colorName: "White", inf: "Zn²⁺ (Zinc) — cold" },
+      { cat: "Charcoal Cavity Test", q: "Cu²⁺ salt heated in charcoal cavity with reducing flame. What forms?", ans: "Red metallic copper", color: "#D32F2F", colorName: "Red", inf: "Cu²⁺ (Copper)" },
+
+      // ── COBALT NITRATE TEST ────────────────────────────────
+      { cat: "Cobalt Nitrate Test", q: "Unknown residue heated with cobalt nitrate gives green colour. What oxide is present?", ans: "Green → ZnO (Zinc oxide)", color: "#4CAF50", colorName: "Green", inf: "Zn²⁺ (Zinc)" },
+      { cat: "Cobalt Nitrate Test", q: "Unknown residue heated with cobalt nitrate gives pink colour. What oxide is present?", ans: "Pink → MgO (Magnesium oxide)", color: "#E91E63", colorName: "Pink", inf: "Mg²⁺ (Magnesium)" },
+      { cat: "Cobalt Nitrate Test", q: "Unknown residue heated with cobalt nitrate gives blue colour. What oxide is present?", ans: "Blue → Al₂O₃ (Aluminium oxide)", color: "#2196F3", colorName: "Blue", inf: "Al³⁺ (Aluminium)" },
+
+      // ── WET TESTS: GROUP ZERO ──────────────────────────────
+      { cat: "Wet Tests: Groups", q: "NaOH added to NH₄⁺ solution and heated — gas passed over HCl. What are the fumes?", ans: "Dense white fumes (NH₄Cl) with HCl", color: "#e0e0e0", colorName: "White", inf: "Group Zero: NH₄⁺" },
+      { cat: "Wet Tests: Groups", q: "Nessler's reagent added to NH₄⁺ solution. What precipitate forms?", ans: "Brown precipitate", color: "#795548", colorName: "Brown", inf: "Confirms: NH₄⁺ (Ammonium)" },
+
+      // ── WET TESTS: GROUP I ─────────────────────────────────
+      { cat: "Wet Tests: Groups", q: "HCl added to Pb²⁺ solution (Group I precipitation). What precipitate forms?", ans: "White lead chloride precipitate (PbCl₂)", color: "#e0e0e0", colorName: "White", inf: "Group I: Pb²⁺" },
+      { cat: "Wet Tests: Groups", q: "KI added to Pb²⁺ confirmatory test. What precipitate forms?", ans: "Yellow precipitate (PbI₂)", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: Pb²⁺" },
+      { cat: "Wet Tests: Groups", q: "K₂CrO₄ added to Pb²⁺ solution. What precipitate forms?", ans: "Yellow precipitate (PbCrO₄)", color: "#FFD600", colorName: "Yellow", inf: "Confirms: Pb²⁺" },
+      { cat: "Wet Tests: Groups", q: "Alcohol + H₂SO₄ added to Pb²⁺ solution. What precipitate forms?", ans: "White precipitate (PbSO₄)", color: "#e0e0e0", colorName: "White", inf: "Confirms: Pb²⁺" },
+
+      // ── WET TESTS: GROUP IIA ───────────────────────────────
+      { cat: "Wet Tests: Groups", q: "H₂S gas passed into Group IIA (Pb²⁺, Cu²⁺) in acidic medium. What precipitates form?", ans: "Black sulphide precipitates (PbS, CuS)", color: "#111111", colorName: "Black", inf: "Group IIA: Pb²⁺, Cu²⁺" },
+      { cat: "Wet Tests: Groups", q: "HNO₃ dissolves Group IIA precipitate containing Cu²⁺. What colour is the solution?", ans: "Solution turns blue", color: "#2196F3", colorName: "Blue", inf: "Cu²⁺ in HNO₃" },
+      { cat: "Wet Tests: Groups", q: "Excess NH₄OH added to Cu²⁺ solution. What colour complex forms?", ans: "Deep blue solution (tetraamine copper complex)", color: "#0D47A1", colorName: "Deep Blue", inf: "Confirms: Cu²⁺ (Copper)" },
+      { cat: "Wet Tests: Groups", q: "Potassium ferrocyanide added to Cu²⁺ solution. What precipitate forms?", ans: "Chocolate brown precipitate", color: "#3E2723", colorName: "Chocolate Brown", inf: "Confirms: Cu²⁺ (Copper)" },
+
+      // ── WET TESTS: GROUP IIB ───────────────────────────────
+      { cat: "Wet Tests: Groups", q: "H₂S passed into As³⁺ alkaline solution (Group IIB). What precipitate forms?", ans: "Yellow sulphide precipitate (As₂S₃)", color: "#FFEB3B", colorName: "Yellow", inf: "Group IIB: As³⁺" },
+      { cat: "Wet Tests: Groups", q: "As³⁺ re-precipitated confirmatory test. What yellow compound forms?", ans: "Yellow As₂S₅ precipitate", color: "#FFD600", colorName: "Yellow", inf: "Confirms: As³⁺" },
+      { cat: "Wet Tests: Groups", q: "Ammonium molybdate added to As³⁺ filtrate. What precipitate forms?", ans: "Canary yellow precipitate", color: "#FFEF00", colorName: "Canary Yellow", inf: "Confirms: As³⁺ (Arsenic)" },
+
+      // ── WET TESTS: GROUP III ───────────────────────────────
+      { cat: "Wet Tests: Groups", q: "NH₄OH added to Fe³⁺ solution (Group III). What precipitate forms?", ans: "Brown hydroxide precipitate (Fe(OH)₃)", color: "#795548", colorName: "Brown", inf: "Group III: Fe³⁺" },
+      { cat: "Wet Tests: Groups", q: "Potassium ferrocyanide added to Fe³⁺ solution. What precipitate forms?", ans: "Prussian blue precipitate", color: "#003366", colorName: "Prussian Blue", inf: "Confirms: Fe³⁺ (Ferric)" },
+      { cat: "Wet Tests: Groups", q: "Potassium thiocyanate (KSCN) added to Fe³⁺ solution. What colour forms?", ans: "Blood red colouration", color: "#8B0000", colorName: "Blood Red", inf: "Confirms: Fe³⁺ (Ferric)" },
+      { cat: "Wet Tests: Groups", q: "NH₄OH added to Al³⁺ solution (Group III). What precipitate forms?", ans: "White gelatinous precipitate (Al(OH)₃)", color: "#ddd9cc", colorName: "White Gelatinous", inf: "Group III: Al³⁺" },
+      { cat: "Wet Tests: Groups", q: "Lake Test for Al³⁺ (aluminium lake with litmus). What is observed?", ans: "Blue floating mass in colourless solution", color: "#2196F3", colorName: "Blue (floating mass)", inf: "Confirms: Al³⁺ (Aluminium)" },
+
+      // ── WET TESTS: GROUP IV ────────────────────────────────
+      { cat: "Wet Tests: Groups", q: "H₂S passed into Zn²⁺ solution (Group IV). What precipitate forms?", ans: "White sulphide precipitate (ZnS)", color: "#e0e0e0", colorName: "White", inf: "Group IV: Zn²⁺" },
+      { cat: "Wet Tests: Groups", q: "NaOH added to Zn²⁺ solution. What precipitate forms?", ans: "White precipitate (Zn(OH)₂)", color: "#e0e0e0", colorName: "White", inf: "Confirms: Zn²⁺ (Zinc)" },
+      { cat: "Wet Tests: Groups", q: "Potassium ferrocyanide added to Zn²⁺ solution. What precipitate forms?", ans: "Bluish white precipitate", color: "#9ecfe8", colorName: "Bluish White", inf: "Confirms: Zn²⁺ (Zinc)" },
+      { cat: "Wet Tests: Groups", q: "H₂S passed into Mn²⁺ solution (Group IV). What precipitate forms?", ans: "Flesh coloured sulphide (MnS)", color: "#dca080", colorName: "Flesh Coloured", inf: "Group IV: Mn²⁺" },
+      { cat: "Wet Tests: Groups", q: "NaOH added to Mn²⁺ — what happens to the initial precipitate?", ans: "White precipitate turns brown (oxidation)", color: "#795548", colorName: "White → Brown", inf: "Confirms: Mn²⁺ (Manganous)" },
+      { cat: "Wet Tests: Groups", q: "H₂S passed into Ni²⁺ solution (Group IV). What precipitate forms?", ans: "Black sulphide precipitate (NiS)", color: "#111111", colorName: "Black", inf: "Group IV: Ni²⁺" },
+      { cat: "Wet Tests: Groups", q: "Dimethyl glyoxime added to Ni²⁺ solution. What precipitate forms?", ans: "Bright red precipitate (Ni-DMG complex)", color: "#F44336", colorName: "Bright Red", inf: "Confirms: Ni²⁺ (Nickel)" },
+      { cat: "Wet Tests: Groups", q: "H₂S passed into Co²⁺ solution (Group IV). What precipitate forms?", ans: "Black sulphide precipitate (CoS)", color: "#111111", colorName: "Black", inf: "Group IV: Co²⁺" },
+      { cat: "Wet Tests: Groups", q: "Potassium nitrite added to Co²⁺ solution. What precipitate forms?", ans: "Yellow precipitate (K₃[Co(NO₂)₆])", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: Co²⁺ (Cobalt)" },
+
+      // ── WET TESTS: GROUP V ─────────────────────────────────
+      { cat: "Wet Tests: Groups", q: "Ammonium carbonate added to Ba²⁺, Sr²⁺, Ca²⁺ (Group V). What precipitates form?", ans: "White carbonate precipitates (BaCO₃, SrCO₃, CaCO₃)", color: "#e0e0e0", colorName: "White", inf: "Group V: Ba²⁺, Sr²⁺, Ca²⁺" },
+      { cat: "Wet Tests: Groups", q: "K₂CrO₄ added to Ba²⁺ solution. What precipitate forms?", ans: "Yellow precipitate (BaCrO₄)", color: "#FFEB3B", colorName: "Yellow", inf: "Confirms: Ba²⁺ (Barium)" },
+      { cat: "Wet Tests: Groups", q: "Flame test for Ba²⁺. What colour is the flame?", ans: "Grassy green flame", color: "#2E7D32", colorName: "Grassy Green", inf: "Confirms: Ba²⁺ (Barium)" },
+      { cat: "Wet Tests: Groups", q: "(NH₄)₂SO₄ added to Sr²⁺ solution. What precipitate forms?", ans: "White precipitate (SrSO₄)", color: "#e0e0e0", colorName: "White", inf: "Confirms: Sr²⁺ (Strontium)" },
+      { cat: "Wet Tests: Groups", q: "Flame test for Sr²⁺. What colour is the flame?", ans: "Crimson red flame", color: "#8E0038", colorName: "Crimson Red", inf: "Confirms: Sr²⁺ (Strontium)" },
+      { cat: "Wet Tests: Groups", q: "Ammonium oxalate added to Ca²⁺ solution. What precipitate forms?", ans: "White precipitate (CaC₂O₄)", color: "#e0e0e0", colorName: "White", inf: "Confirms: Ca²⁺ (Calcium)" },
+      { cat: "Wet Tests: Groups", q: "Flame test for Ca²⁺. What colour is the flame?", ans: "Brick red flame", color: "#A0522D", colorName: "Brick Red", inf: "Confirms: Ca²⁺ (Calcium)" },
+
+      // ── WET TESTS: GROUP VI ────────────────────────────────
+      { cat: "Wet Tests: Groups", q: "Disodium hydrogen phosphate added to Mg²⁺ solution (Group VI). What precipitate forms?", ans: "White crystalline precipitate (MgNH₄PO₄)", color: "#e0e0e0", colorName: "White Crystalline", inf: "Group VI / Confirms: Mg²⁺" },
+    ];
+
+    // ═══════════════════════════════════════════════════════
+    //  STATE
+    // ═══════════════════════════════════════════════════════
+    let withReactions = true;
+
+    // ═══════════════════════════════════════════════════════
+    //  PERSISTENCE (cards.json via File System Access API)
+    //  - Stores the file handle in IndexedDB so the browser
+    //    usually won't re-prompt on future sessions.
+    //  - Falls back to localStorage if the API isn't available.
+    // ═══════════════════════════════════════════════════════
+    const PERSIST = (() => {
+      const dbName = 'SaltAnalysisFlashcardsDB';
+      const storeName = 'handles';
+      const handleKey = 'cardsJsonHandle';
+      const lsKey = 'saltFlashcards.session.v1';
+
+      const supported = !!(window.isSecureContext && window.indexedDB && window.showSaveFilePicker);
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(dbName, 1);
+          request.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName);
+          };
+          request.onsuccess = e => resolve(e.target.result);
+          request.onerror = e => reject(e);
+        });
+      }
+
+      async function saveHandle(handle) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(handle, handleKey);
+          tx.oncomplete = () => resolve();
+          tx.onerror = e => reject(e);
+        });
+      }
+
+      async function getHandle() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).get(handleKey);
+          req.onsuccess = e => resolve(e.target.result);
+          req.onerror = e => reject(e);
+        });
+      }
+
+      async function verifyPermission(fileHandle, readWrite) {
+        if (!fileHandle) return false;
+        if (!fileHandle.queryPermission || !fileHandle.requestPermission) return true;
+        const opts = { mode: readWrite ? 'readwrite' : 'read' };
+        const q = await fileHandle.queryPermission(opts);
+        if (q === 'granted') return true;
+        const r = await fileHandle.requestPermission(opts);
+        return r === 'granted';
+      }
+
+      let fileHandle = null;
+
+      function setStatus(text) {
+        const el = document.getElementById('persistStatus');
+        if (el) el.textContent = text;
+      }
+
+      function updateButtons(enabled) {
+        const saveBtn = document.getElementById('btnSave');
+        const loadBtn = document.getElementById('btnLoad');
+        if (saveBtn) saveBtn.disabled = !enabled;
+        if (loadBtn) loadBtn.disabled = !enabled;
+      }
+
+      async function init() {
+        if (!supported) {
+          setStatus(window.isSecureContext ? 'Persistence: local-only (no file API)' : 'Persistence: local-only (not secure context)');
+          updateButtons(false);
+          return;
+        }
+        try {
+          fileHandle = await getHandle();
+          if (fileHandle && await verifyPermission(fileHandle, true)) {
+            setStatus('Persistence: linked (cards.json)');
+            updateButtons(true);
+          } else {
+            fileHandle = null;
+            setStatus('Persistence: not linked');
+            updateButtons(false);
+          }
+        } catch {
+          fileHandle = null;
+          setStatus('Persistence: not linked');
+          updateButtons(false);
+        }
+      }
+
+      async function pickFile() {
+        if (!supported) {
+          showToast('File persistence not supported here.');
+          return false;
+        }
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'cards.json',
+            types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+          });
+          if (!await verifyPermission(handle, true)) {
+            showToast('Permission denied for writing.');
+            return false;
+          }
+          fileHandle = handle;
+          await saveHandle(fileHandle);
+          setStatus('Persistence: linked (cards.json)');
+          updateButtons(true);
+          return true;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return false;
+          showToast('Could not link cards.json.');
+          return false;
+        }
+      }
+
+      async function saveJson(obj) {
+        const json = JSON.stringify(obj, null, 2);
+        if (supported && fileHandle) {
+          if (!await verifyPermission(fileHandle, true)) throw new Error('No write permission');
+          const writable = await fileHandle.createWritable();
+          await writable.write(json);
+          await writable.close();
+          return;
+        }
+        localStorage.setItem(lsKey, json);
+      }
+
+      async function loadJson() {
+        if (supported && fileHandle) {
+          if (!await verifyPermission(fileHandle, false)) throw new Error('No read permission');
+          const file = await fileHandle.getFile();
+          const text = await file.text();
+          if (!text.trim()) return null;
+          return JSON.parse(text);
+        }
+        const text = localStorage.getItem(lsKey);
+        if (!text) return null;
+        return JSON.parse(text);
+      }
+
+      function isLinked() {
+        return !!(supported && fileHandle);
+      }
+
+      return { supported, init, pickFile, saveJson, loadJson, isLinked, setStatus };
+    })();
+
+    function getBaseCards() {
+      return withReactions ? cards : cards2;
+    }
+
+    let deck = [...getBaseCards()];
+    let order = deck.map((_, i) => i);
+    let cursor = 0;
+    let isFlipped = false;
+    let isRandom = false;
+    let currentView = 'flash';
+    let activeCats = new Set(['All']);
+    let seen = new Set();
+
+    let categories = [];
+
+    function rebuildCategories() {
+      const base = getBaseCards();
+      categories = ['All', ...new Set(base.map(c => c.cat))];
+    }
+
+    function toggleReactions() {
+      withReactions = !withReactions;
+      document.getElementById('btnReactions').classList.toggle('active', withReactions);
+
+      // Recompute categories based on the active dataset.
+      rebuildCategories();
+
+      // Keep active category selections when possible.
+      const valid = new Set(categories);
+      if (!activeCats.has('All')) {
+        activeCats = new Set([...activeCats].filter(c => valid.has(c)));
+        if (activeCats.size === 0) activeCats = new Set(['All']);
+      }
+
+      buildCatBar();
+      rebuildDeck();
+      showToast(withReactions ? 'Reactions enabled' : 'Reactions hidden');
+      scheduleAutosave();
+    }
+
+    // ── INIT ──────────────────────────────────────────────
+    function getSessionState() {
+      return {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        withReactions,
+        isRandom,
+        currentView,
+        activeCats: [...activeCats],
+        order: Array.isArray(order) ? [...order] : [],
+        cursor,
+        seen: [...seen],
+        isFlipped,
+        quickSearch: (document.getElementById('searchBar')?.value ?? '')
+      };
+    }
+
+    function isValidOrder(arr, len) {
+      if (!Array.isArray(arr) || arr.length !== len) return false;
+      const s = new Set(arr);
+      if (s.size !== len) return false;
+      for (const v of s) if (!Number.isInteger(v) || v < 0 || v >= len) return false;
+      return true;
+    }
+
+    function applySessionState(state) {
+      if (!state || state.version !== 1) return false;
+
+      withReactions = !!state.withReactions;
+      document.getElementById('btnReactions').classList.toggle('active', withReactions);
+
+      rebuildCategories();
+
+      const validCats = new Set(categories);
+      const restoredCats = Array.isArray(state.activeCats) && state.activeCats.length ? state.activeCats : ['All'];
+      const filteredCats = restoredCats.filter(c => validCats.has(c));
+      activeCats = new Set(filteredCats.length ? filteredCats : ['All']);
+
+      buildCatBar();
+      rebuildDeck();
+
+      isRandom = !!state.isRandom;
+      document.getElementById('btnRandom').classList.toggle('active', isRandom);
+      document.getElementById('modeInd').innerHTML = `Mode: <span>${isRandom ? 'Random 🔀' : 'Ordered'}</span>`;
+
+      if (isRandom) {
+        if (isValidOrder(state.order, deck.length)) order = [...state.order];
+        else shuffle(order);
+      } else {
+        order = deck.map((_, i) => i);
+      }
+
+      cursor = Math.max(0, Math.min(deck.length - 1, Number.isFinite(state.cursor) ? Math.floor(state.cursor) : 0));
+      const restoredSeen = Array.isArray(state.seen) ? state.seen : [];
+      seen = new Set(restoredSeen.filter(i => Number.isInteger(i) && i >= 0 && i < deck.length));
+
+      isFlipped = !!state.isFlipped;
+      document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+      document.getElementById('flipPromptText').textContent = isFlipped
+        ? 'Click again to see question · → next card'
+        : 'Click card or press Space to flip';
+
+      const searchEl = document.getElementById('searchBar');
+      if (searchEl && typeof state.quickSearch === 'string') searchEl.value = state.quickSearch;
+
+      const view = state.currentView === 'quick' ? 'quick' : 'flash';
+      setView(view);
+
+      renderCard();
+      updateStats();
+      if (view === 'quick') renderQuick();
+      return true;
+    }
+
+    let autosaveTimer = null;
+    function scheduleAutosave() {
+      // Always keep a local backup (works even if file handle isn't linked).
+      try { localStorage.setItem('saltFlashcards.session.v1', JSON.stringify(getSessionState())); } catch { }
+
+      // If a file handle is linked, also autosave to cards.json.
+      if (!PERSIST.isLinked()) return;
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(async () => {
+        try {
+          await PERSIST.saveJson(getSessionState());
+          PERSIST.setStatus('Persistence: saved');
+          setTimeout(() => PERSIST.setStatus('Persistence: linked (cards.json)'), 900);
+        } catch {
+          PERSIST.setStatus('Persistence: save failed');
+        }
+      }, 350);
+    }
+
+    async function enablePersistence() {
+      const ok = await PERSIST.pickFile();
+      if (ok) {
+        await saveSessionToFile();
+        showToast('Persistence enabled');
+      }
+    }
+
+    async function saveSessionToFile() {
+      try {
+        if (!PERSIST.isLinked()) {
+          const ok = await PERSIST.pickFile();
+          if (!ok) return;
+        }
+        await PERSIST.saveJson(getSessionState());
+        PERSIST.setStatus('Persistence: saved');
+        setTimeout(() => PERSIST.setStatus('Persistence: linked (cards.json)'), 900);
+        showToast('Saved to cards.json');
+      } catch {
+        showToast('Save failed');
+      }
+    }
+
+    async function loadSessionFromFile() {
+      try {
+        const state = await PERSIST.loadJson();
+        if (!state) { showToast('No saved session found'); return; }
+        const ok = applySessionState(state);
+        showToast(ok ? 'Session restored' : 'Could not restore session');
+      } catch {
+        showToast('Load failed');
+      }
+    }
+
+    async function init() {
+      await PERSIST.init();
+      rebuildCategories();
+      buildCatBar();
+      rebuildDeck();
+      renderCard();
+      updateStats();
+
+      // Auto-restore if we already have a linked cards.json (no prompt).
+      if (PERSIST.isLinked()) {
+        try {
+          const state = await PERSIST.loadJson();
+          if (state) applySessionState(state);
+        } catch { }
+      } else {
+        // If not linked, try local-only restore.
+        try {
+          const text = localStorage.getItem('saltFlashcards.session.v1');
+          if (text) applySessionState(JSON.parse(text));
+        } catch { }
+      }
+    }
+
+    function buildCatBar() {
+      const bar = document.getElementById('catBar');
+      bar.innerHTML = categories.map(c =>
+        `<button class="cat-btn ${activeCats.has(c) ? 'active' : ''}" onclick="toggleCat('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function toggleCat(cat) {
+      if (cat === 'All') {
+        activeCats = new Set(['All']);
+      } else {
+        activeCats.delete('All');
+        if (activeCats.has(cat)) { activeCats.delete(cat); if (activeCats.size === 0) activeCats.add('All'); }
+        else activeCats.add(cat);
+      }
+      document.querySelectorAll('.cat-btn').forEach((b, i) => {
+        b.classList.toggle('active', activeCats.has(categories[i]));
+      });
+      rebuildDeck();
+      scheduleAutosave();
+    }
+
+    function rebuildDeck() {
+      const base = getBaseCards();
+      deck = activeCats.has('All') ? [...base] : base.filter(c => activeCats.has(c.cat));
+      order = deck.map((_, i) => i);
+      if (isRandom) shuffle(order);
+      cursor = 0;
+      seen.clear();
+      isFlipped = false;
+      document.getElementById('cardInner').classList.remove('flipped');
+      renderCard();
+      updateStats();
+      scheduleAutosave();
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    // ── RENDER ────────────────────────────────────────────
+    function renderCard() {
+      if (!deck.length) return;
+      const idx = order[cursor];
+      const card = deck[idx];
+      seen.add(idx);
+      document.getElementById('cardCategory').textContent = card.cat;
+      document.getElementById('cardQuestion').innerHTML = card.q;
+      document.getElementById('colorSwatch').style.background = card.color;
+      document.getElementById('colorName').textContent = card.colorName;
+      document.getElementById('colorName').style.color = getContrastColor(card.color);
+      document.getElementById('cardAnswer').textContent = card.ans;
+      document.getElementById('cardInference').textContent = card.inf;
+
+      // Back face background
+      const back = document.getElementById('cardBack');
+      back.style.background = card.color;
+      back.style.border = `2px solid ${lighten(card.color, 40)}`;
+      const contrastC = getContrastColor(card.color);
+      back.querySelectorAll('*').forEach(el => { el.style.color = contrastC; });
+
+      document.getElementById('cardCounter').textContent = `${cursor + 1} / ${deck.length}`;
+      updateStats();
+      scheduleAutosave();
+    }
+
+    function getContrastColor(hex) {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.55 ? '#111111' : '#ffffff';
+    }
+
+    function lighten(hex, amt) {
+      const r = Math.min(255, parseInt(hex.slice(1, 3), 16) + amt);
+      const g = Math.min(255, parseInt(hex.slice(3, 5), 16) + amt);
+      const b = Math.min(255, parseInt(hex.slice(5, 7), 16) + amt);
+      return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+    }
+
+    // ── FLIP ──────────────────────────────────────────────
+    function flipCard() {
+      isFlipped = !isFlipped;
+      document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+      document.getElementById('flipPromptText').textContent = isFlipped
+        ? 'Click again to see question · → next card'
+        : 'Click card or press Space to flip';
+      scheduleAutosave();
+    }
+
+    // ── NAVIGATION ────────────────────────────────────────
+    function nextCard() {
+      if (cursor < deck.length - 1) {
+        cursor++;
+        isFlipped = false;
+        document.getElementById('cardInner').classList.remove('flipped');
+        document.getElementById('flipPromptText').textContent = 'Click card or press Space to flip';
+        renderCard();
+        scheduleAutosave();
+      } else {
+        showToast('🎉 End of deck!');
+      }
+    }
+
+    function prevCard() {
+      if (cursor > 0) {
+        cursor--;
+        isFlipped = false;
+        document.getElementById('cardInner').classList.remove('flipped');
+        renderCard();
+        scheduleAutosave();
+      }
+    }
+
+    function toggleRandom() {
+      isRandom = !isRandom;
+      document.getElementById('btnRandom').classList.toggle('active', isRandom);
+      document.getElementById('modeInd').innerHTML = `Mode: <span>${isRandom ? 'Random 🔀' : 'Ordered'}</span>`;
+      if (isRandom) shuffle(order);
+      else order = deck.map((_, i) => i);
+      cursor = 0;
+      seen.clear();
+      isFlipped = false;
+      document.getElementById('cardInner').classList.remove('flipped');
+      renderCard();
+      scheduleAutosave();
+    }
+
+    function resetDeck() {
+      cursor = 0;
+      seen.clear();
+      isFlipped = false;
+      if (isRandom) shuffle(order);
+      else order = deck.map((_, i) => i);
+      document.getElementById('cardInner').classList.remove('flipped');
+      renderCard();
+      showToast('Deck reset!');
+      scheduleAutosave();
+    }
+
+    // ── VIEW ──────────────────────────────────────────────
+    function setView(v) {
+      currentView = v;
+      document.getElementById('flashView').style.display = v === 'flash' ? 'block' : 'none';
+      document.getElementById('quickView').style.display = v === 'quick' ? 'block' : 'none';
+      document.getElementById('btnFlash').classList.toggle('active', v === 'flash');
+      document.getElementById('btnQuick').classList.toggle('active', v === 'quick');
+      if (v === 'quick') renderQuick();
+      scheduleAutosave();
+    }
+
+    // ── QUICK REVIEW ──────────────────────────────────────
+    function renderQuick() {
+      const query = (document.getElementById('searchBar').value || '').toLowerCase();
+      const filtered = deck.filter(c =>
+        !query || c.q.toLowerCase().includes(query) || c.ans.toLowerCase().includes(query) ||
+        c.colorName.toLowerCase().includes(query) || c.cat.toLowerCase().includes(query)
+      );
+
+      // Group by category
+      const groups = {};
+      filtered.forEach(c => {
+        if (!groups[c.cat]) groups[c.cat] = [];
+        groups[c.cat].push(c);
+      });
+
+      let html = '';
+      for (const [cat, cds] of Object.entries(groups)) {
+        html += `<div class="qr-section-head">${cat}</div><div class="quick-grid">`;
+        cds.forEach(c => {
+          const contrast = getContrastColor(c.color);
+          html += `
+        <div class="quick-card">
+          <div class="quick-q"><span class="qlabel">Q</span>${c.q}</div>
+          <div class="quick-a" style="background:${c.color}">
+            <div class="quick-dot" style="background:${lighten(c.color, 30)};border-color:${contrast}44"></div>
+            <div>
+              <div class="quick-color-text" style="color:${contrast}">${c.colorName}</div>
+              <div style="font-size:0.63rem;color:${contrast};opacity:0.75;font-family:'Space Mono',monospace;margin-top:2px">${c.inf}</div>
+            </div>
+          </div>
+        </div>`;
+        });
+        html += '</div>';
+      }
+
+      if (!html) html = `<p style="text-align:center;color:var(--muted);font-family:'Space Mono',monospace;font-size:0.75rem;padding:40px">No cards match your search.</p>`;
+      document.getElementById('quickContent').innerHTML = html;
+      scheduleAutosave();
+    }
+
+    // ── STATS ─────────────────────────────────────────────
+    function updateStats() {
+      document.getElementById('totalNum').textContent = deck.length;
+      document.getElementById('seenNum').textContent = seen.size;
+      document.getElementById('remNum').textContent = deck.length - seen.size;
+      const pct = deck.length ? (seen.size / deck.length * 100) : 0;
+      document.getElementById('progFill').style.width = pct + '%';
+    }
+
+    // ── TOAST ─────────────────────────────────────────────
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // ── KEYBOARD ──────────────────────────────────────────
+    document.addEventListener('keydown', e => {
+      if (currentView !== 'flash') return;
+      if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); flipCard(); }
+      if (e.key === 'ArrowRight') nextCard();
+      if (e.key === 'ArrowLeft') prevCard();
+    });
+
+    // ── BOOT ─────────────────────────────────────────────
+    (async () => { await init(); })();
+  </script>
+</body>
+
+</html>
